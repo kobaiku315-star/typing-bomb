@@ -1,0 +1,3266 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>タイピング爆弾</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Meiryo", sans-serif; border-radius: 0 !important; }
+  body { display: flex; min-height: 100vh; color: #f8fafc; overflow-x: hidden; background: linear-gradient(rgba(5, 8, 17, 0.55), rgba(5, 8, 17, 0.72)), url("bg.jpg") center/cover no-repeat fixed #070d19; }
+
+  .sidebar { width: 245px; min-width: 245px; height: 100vh; position: sticky; top: 0; background: linear-gradient(180deg, rgba(6, 12, 22, 0.92), rgba(10, 20, 36, 0.88)); backdrop-filter: blur(10px); color: #e2e8f0; display: flex; flex-direction: column; justify-content: space-between; padding: 24px 0 20px; border-right: 2px solid #38bdf8; box-shadow: 4px 0 20px rgba(0, 0, 0, 0.7); }
+  .brand-mini { padding: 0 22px 16px; border-bottom: 1px solid rgba(56, 189, 248, 0.3); }
+  .brand-main { font-size: 1.15rem; font-weight: 900; letter-spacing: 4px; color: #38bdf8; }
+  .brand-sub { font-size: 0.65rem; letter-spacing: 2px; color: #64748b; font-weight: 800; margin-top: 2px; }
+  .nav-item { padding: 16px 22px; cursor: pointer; position: relative; transition: 0.15s; border-bottom: 1px solid rgba(255, 255, 255, 0.05); display: flex; align-items: center; gap: 12px; }
+  .nav-num { font-family: monospace; font-size: 0.8rem; font-weight: 900; color: #38bdf8; opacity: 0.7; }
+  .nav-text-wrap { display: flex; flex-direction: column; }
+  .nav-title { font-size: 1rem; font-weight: 900; letter-spacing: 1px; }
+  .nav-sub { font-size: 0.65rem; color: #64748b; font-weight: 800; letter-spacing: 1.5px; margin-top: 2px; }
+  .nav-item:hover { background: rgba(56, 189, 248, 0.12); padding-left: 28px; }
+  .nav-item.active { background: linear-gradient(90deg, rgba(56, 189, 248, 0.28), rgba(56, 189, 248, 0.04)); color: #ffffff; border-left: 5px solid #38bdf8; }
+  .nav-item.active .nav-num, .nav-item.active .nav-sub { color: #7dd3fc; opacity: 1; }
+  .nav-item.active::after { content: ""; position: absolute; right: 0; top: 50%; transform: translateY(-50%); border: 9px solid transparent; border-right-color: #38bdf8; }
+  .side-status { margin: auto 20px 16px; padding: 12px; border: 1px solid rgba(56, 189, 248, 0.25); border-left: 3px solid #38bdf8; background: rgba(15, 23, 42, 0.55); font-family: monospace; font-size: 0.72rem; color: #94a3b8; line-height: 1.7; }
+  .mail-area { padding: 0 20px; }
+  .mail-btn { width: 100%; padding: 13px; background: rgba(15, 23, 42, 0.95); color: #38bdf8; border: 1px solid #38bdf8; border-left: 4px solid #38bdf8; font-weight: 900; cursor: pointer; transition: 0.15s; letter-spacing: 1px; }
+  .mail-btn:hover, .mail-btn.active { background: #38bdf8; color: #0f172a; }
+
+  .main-wrap { flex: 1; display: flex; flex-direction: column; padding: 24px 40px; overflow-y: auto; }
+  .top-title { text-align: center; margin-bottom: 20px; }
+  .logo { font-size: 2.3rem; font-weight: 900; letter-spacing: 6px; color: #ffffff; text-shadow: 0 0 18px rgba(56, 189, 248, 0.8), 0 4px 0 #0284c7; }
+  .catch-copy { font-size: 1.25rem; font-weight: 900; margin-top: 8px; letter-spacing: 3px; color: #f8fafc; }
+  .cursor-bar { display: inline-block; width: 6px; height: 1.2em; background: #ffffff; vertical-align: middle; margin-left: 6px; animation: blink 1s infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  .upper-grid { max-width: 960px; width: 100%; margin: 0 auto; display: flex; gap: 32px; align-items: flex-start; }
+  .center-col { flex: 1; display: flex; flex-direction: column; gap: 14px; }
+  .side-col { width: 285px; }
+
+  .z-btn { width: 100%; padding: 22px 26px; background: rgba(12, 16, 22, 0.92); color: #ffffff; border: 1px solid rgba(148, 163, 184, 0.45); border-left: 6px solid #38bdf8; font-size: 1.25rem; font-weight: 900; letter-spacing: 2px; cursor: pointer; transition: 0.18s; text-align: center; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.65); }
+  .z-btn:hover { background: rgba(20, 30, 44, 0.98); border-color: #7dd3fc; border-left-width: 12px; transform: translateY(-2px); }
+  .z-btn.primary { border-left-color: #fde047; }
+
+  .inline-panel { background: rgba(15, 23, 36, 0.95); border: 1px solid #38bdf8; border-left: 6px solid #38bdf8; padding: 16px 20px; display: flex; flex-direction: column; gap: 10px; }
+  .inline-row { display: flex; gap: 10px; }
+  .inline-input { flex: 1; padding: 10px 12px; background: #0f172a; border: 1px solid #7dd3fc; color: #fff; font-size: 1rem; font-weight: 900; }
+  .inline-submit { padding: 10px 22px; background: #0284c7; color: #fff; border: 1px solid #bae6fd; font-weight: 900; cursor: pointer; }
+  .inline-submit:hover { background: #38bdf8; color: #0f172a; }
+  .status-banner { padding: 12px 16px; background: rgba(2, 132, 199, 0.25); border-left: 5px solid #38bdf8; color: #bae6fd; font-size: 0.92rem; font-weight: 900; }
+  .status-banner.warn { background: rgba(234, 179, 8, 0.2); border-left-color: #fde047; color: #fef08a; }
+  .login-box { background: rgba(135, 175, 215, 0.68); backdrop-filter: blur(8px); border: 2px solid #ffffff; padding: 18px 20px; color: #0f172a; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6); }
+  .login-label { display: block; font-size: 0.92rem; font-weight: 900; margin-bottom: 5px; color: #0f172a; }
+  .login-input { width: 100%; padding: 8px 10px; border: 1px solid #475569; background: rgba(235, 244, 255, 0.92); font-size: 0.95rem; font-weight: 800; color: #0f172a; margin-bottom: 12px; }
+  .login-submit { padding: 7px 18px; background: #f1f5f9; color: #0f172a; border: 1px solid #475569; font-size: 0.95rem; font-weight: 900; cursor: pointer; margin-bottom: 12px; }
+  .login-link { display: block; font-size: 0.85rem; font-weight: 800; color: #0f172a; text-decoration: underline; cursor: pointer; margin-top: 6px; }
+  .logged-in-name { font-size: 1.25rem; font-weight: 900; color: #0f172a; border-bottom: 2px solid #0f172a; padding-bottom: 6px; margin-bottom: 10px; }
+
+  .lower-white-section { max-width: 960px; width: 100%; margin: 28px auto 0; background: rgba(255, 255, 255, 0.72); backdrop-filter: blur(6px); color: #0f172a; border-top: 6px solid #38bdf8; padding: 24px 30px; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.7); }
+  .white-heading { text-align: center; font-size: 1.3rem; font-weight: 900; letter-spacing: 2px; border-bottom: 3px solid #0f172a; padding-bottom: 8px; margin-bottom: 14px; }
+  .white-desc { text-align: center; font-size: 0.95rem; line-height: 1.8; font-weight: 700; color: #1e293b; margin-bottom: 18px; }
+  .white-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .w-stat-item { background: rgba(241, 245, 249, 0.75); border-left: 5px solid #0284c7; padding: 14px; text-align: center; }
+  .w-stat-label { font-size: 0.8rem; font-weight: 900; color: #475569; margin-bottom: 4px; }
+  .w-stat-val { font-size: 1.4rem; font-weight: 900; color: #0284c7; }
+
+  .battle-arena { max-width: 960px; width: 100%; margin: 0 auto; background: rgba(8, 13, 24, 0.92); border: 2px solid #38bdf8; padding: 20px; box-shadow: 0 12px 36px rgba(0,0,0,0.85); }
+  .arena-top { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid rgba(56, 189, 248, 0.4); padding-bottom: 12px; margin-bottom: 18px; }
+  .arena-fields { display: grid; grid-template-columns: 180px 1fr 180px; gap: 20px; align-items: stretch; }
+  .field-box { background: rgba(15, 23, 42, 0.95); border: 2px solid #475569; padding: 10px; display: flex; flex-direction: column; justify-content: space-between; }
+  .field-box.player { border-color: #38bdf8; }
+  .field-box.enemy { border-color: #f43f5e; }
+  .field-head { font-size: 0.88rem; font-weight: 900; text-align: center; padding-bottom: 6px; border-bottom: 1px solid rgba(255,255,255,0.15); }
+  .bomb-stack { height: 240px; display: flex; flex-direction: column-reverse; gap: 4px; padding: 6px 0; border-top: 2px dashed #ef4444; margin-top: 6px; }
+  .bomb-block { height: 20px; width: 100%; background: linear-gradient(90deg, #ef4444, #f97316); border-left: 4px solid #fef08a; font-size: 0.7rem; font-weight: 900; color: #fff; display: flex; align-items: center; justify-content: center; letter-spacing: 2px; }
+  .typing-core { background: rgba(12, 18, 30, 0.98); border: 1px solid #38bdf8; border-top: 5px solid #fde047; padding: 20px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
+  .chain-meter { font-size: 1.25rem; font-weight: 900; color: #fde047; letter-spacing: 2px; min-height: 1.6em; margin-bottom: 6px; }
+  .chain-bar-bg { width: 100%; height: 6px; background: #1e293b; margin-bottom: 16px; }
+  .chain-bar-fill { height: 100%; width: 0%; background: #fde047; transition: width 0.08s linear; }
+  .word-jp { font-size: 1.9rem; font-weight: 900; color: #ffffff; margin-bottom: 10px; letter-spacing: 2px; }
+  .word-ro { font-family: monospace; font-size: 1.65rem; font-weight: 900; letter-spacing: 4px; margin-bottom: 16px; }
+  .ro-done { color: #38bdf8; }
+  .ro-left { color: #94a3b8; }
+  .battle-log { font-size: 0.88rem; font-weight: 900; color: #7dd3fc; min-height: 1.4em; }
+</style>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+
+
+</head>
+<body>
+  <aside class="sidebar">
+    <div>
+      <div class="brand-mini">
+        <div class="brand-main">COMMAND</div>
+        <div class="brand-sub">SYSTEM NAVIGATION</div>
+      </div>
+      <div class="nav-item active" onclick="renderPage('home', this)">
+        <span class="nav-num">01</span>
+        <div class="nav-text-wrap"><span class="nav-title">ホーム</span><span class="nav-sub">MAIN LOBBY</span></div>
+      </div>
+      <div class="nav-item" onclick="renderPage('bomb', this)">
+        <span class="nav-num">02</span>
+        <div class="nav-text-wrap"><span class="nav-title">ワード爆弾バトル</span><span class="nav-sub">CHAIN BATTLE</span></div>
+      </div>
+      <div class="nav-item" onclick="renderPage('pvp', this)">
+        <span class="nav-num">03</span>
+        <div class="nav-text-wrap"><span class="nav-title">対人対戦・部屋</span><span class="nav-sub">ONLINE ROOM</span></div>
+      </div>
+    </div>
+    <div>
+      <div class="side-status">STATUS: ONLINE<br>SERVER: JP-EAST<br>MODE: STRAIGHT-UI</div>
+      <div class="mail-area"><button class="mail-btn" id="mailNavBtn" onclick="renderPage('mail', this)">招待メール一覧</button></div>
+    </div>
+  </aside>
+
+  <div class="main-wrap">
+    <div class="top-title">
+      <div class="logo">TYPE BOMBARD</div>
+      <div class="catch-copy">打鍵を極めろ。爆弾を送り込め。<span class="cursor-bar"></span></div>
+    </div>
+    <div id="pageBody"></div>
+  </div>
+<script>
+  var isRegisterMode = false, inviteOpen = false, battleActive = false;
+  var pBombs = 0, eBombs = 0, chain = 0, chainTime = 0, curWord = null, battleTimer = null, cpuTimer = null;
+  var tokens = [], tokenIdx = 0, subTyped = '';
+
+  var wordBank = [
+    { jp: '電光石火', hira: 'でんこうせっか' }, { jp: '一発逆転', hira: 'いっぱつぎゃくてん' },
+    { jp: '起死回生', hira: 'きしかいせい' }, { jp: '連鎖反応', hira: 'れんさはんのう' },
+    { jp: '爆弾投下', hira: 'ばくだんとうか' }, { jp: '完全勝利', hira: 'かんぜんしょうり' },
+    { jp: '宇宙空間', hira: 'うちゅうくうかん' }, { jp: '高速打鍵', hira: 'こうそくだけん' },
+    { jp: '限界突破', hira: 'げんかいとっぱ' }, { jp: '相殺防御', hira: 'そうさいぼうぎょ' },
+    { jp: '獅子奮迅', hira: 'ししふんじん' }, { jp: '疾風迅雷', hira: 'しっぷうじんらい' },
+    { jp: '百戦錬磨', hira: 'ひゃくせんれんま' }, { jp: '天下無双', hira: 'てんかむそう' }
+  ];
+
+  var romaMap = {
+    'あ':['a'],'い':['i'],'う':['u'],'え':['e'],'お':['o'],
+    'か':['ka','ca'],'き':['ki'],'く':['ku','cu'],'け':['ke'],'こ':['ko','co'],
+    'さ':['sa'],'し':['si','shi','ci'],'す':['su'],'せ':['se'],'そ':['so'],
+    'た':['ta'],'ち':['ti','chi'],'つ':['tu','tsu'],'て':['te'],'と':['to'],
+    'な':['na'],'に':['ni'],'ぬ':['nu'],'ね':['ne'],'の':['no'],
+    'は':['ha'],'ひ':['hi'],'ふ':['hu','fu'],'へ':['he'],'ほ':['ho'],
+    'ま':['ma'],'み':['mi'],'む':['mu'],'め':['me'],'も':['mo'],
+    'や':['ya'],'ゆ':['yu'],'よ':['yo'],
+    'ら':['ra'],'り':['ri'],'る':['ru'],'れ':['re'],'ろ':['ro'],
+    'わ':['wa'],'を':['wo'],'ん':['nn','n'],
+    'が':['ga'],'ぎ':['gi'],'ぐ':['gu'],'げ':['ge'],'ご':['go'],
+    'ざ':['za'],'じ':['zi','ji'],'ず':['zu'],'ぜ':['ze'],'ぞ':['zo'],
+    'だ':['da'],'ぢ':['di'],'づ':['du'],'で':['de'],'ど':['do'],
+    'ば':['ba'],'び':['bi'],'ぶ':['bu'],'べ':['be'],'ぼ':['bo'],
+    'ぱ':['pa'],'ぴ':['pi'],'ぷ':['pu'],'ぺ':['pe'],'ぽ':['po'],
+    'きゃ':['kya'],'きゅ':['kyu'],'きょ':['kyo'],
+    'しゃ':['sya','sha'],'しゅ':['syu','shu'],'しょ':['syo','sho'],
+    'ちゃ':['tya','cha','cya'],'ちゅ':['tyu','chu','cyu'],'ちょ':['tyo','cho','cyo'],
+    'にゃ':['nya'],'にゅ':['nyu'],'にょ':['nyo'],
+    'ひゃ':['hya'],'ひゅ':['hyu'],'ひょ':['hyo'],
+    'みゃ':['mya'],'みゅ':['myu'],'みょ':['myo'],
+    'りゃ':['rya'],'りゅ':['ryu'],'りょ':['ryo'],
+    'ぎゃ':['gya'],'ぎゅ':['gyu'],'ぎょ':['gyo'],
+    'じゃ':['zya','ja','jya'],'じゅ':['zyu','ju','jyu'],'じょ':['zyo','jo','jyo'],
+    'びゃ':['bya'],'びゅ':['byu'],'びょ':['byo'],
+    'ぴゃ':['pya'],'ぴゅ':['pyu'],'ぴょ':['pyo'],
+    'っ':['xtu','ltu']
+  };
+
+  function buildTokens(hira) {
+    var res = [];
+    for (let i = 0; i < hira.length; ) {
+      var two = hira.slice(i, i + 2);
+      if (two.length === 2 && romaMap[two]) { res.push({ opts: romaMap[two].slice() }); i += 2; continue; }
+        if (hira[i] === 'ん') {
+          var nxt = hira[i + 1] || '';
+          var needNN = /^[あいうえおなにぬねのやゆよゃゅょん]/.test(nxt);
+          res.push({ kana: 'ん', opts: needNN ? ['nn', 'xn'] : ['n', 'nn', 'xn'] });
+          i += 1; continue;
+        }
+      var ch = hira[i];
+      if (ch === 'っ' && i + 1 < hira.length) {
+        var nextTwo = hira.slice(i + 1, i + 3);
+        var nextOpts = romaMap[nextTwo] || romaMap[hira[i + 1]] || [];
+        var dbls = nextOpts.map(o => o[0]).filter(c => /[a-z]/.test(c) && !'aiueon'.includes(c));
+        res.push({ opts: [...new Set(dbls), 'xtu', 'ltu'] }); i += 1; continue;
+      }
+      if (ch === 'ん') {
+        var nxt = hira[i + 1] || '';
+        var needNN = !nxt || 'あいうえおなにぬねのやゆよん'.includes(nxt);
+        res.push({ opts: needNN ? ['nn'] : ['n', 'nn'] }); i += 1; continue;
+      }
+      res.push({ opts: (romaMap[ch] || [ch]).slice() }); i += 1;
+    }
+    return res;
+  }
+
+  function renderRomaGuide() {
+    var doneStr = '', leftStr = '';
+    for (let i = 0; i < tokens.length; i++) {
+      if (i < tokenIdx) doneStr += tokens[i].chosen || tokens[i].opts[0];
+      else if (i === tokenIdx) {
+        doneStr += subTyped;
+        var match = tokens[i].opts.find(o => o.startsWith(subTyped)) || tokens[i].opts[0];
+        leftStr += match.slice(subTyped.length);
+      } else leftStr += tokens[i].opts[0];
+    }
+    document.getElementById('sDone').textContent = doneStr;
+    document.getElementById('sLeft').textContent = leftStr;
+  }
+
+  window.onload = function() { renderPage('home'); };
+  function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
+  function stopBattle() {
+    battleActive = false;
+    document.body.classList.remove('in-battle');
+    clearInterval(battleTimer); clearInterval(cpuTimer);
+  }
+
+  function startBattle() {
+    stopBattle(); battleActive = true; pBombs = 0; eBombs = 0; chain = 0; chainTime = 0;
+    document.body.classList.add('in-battle');
+    var body = document.getElementById('pageBody'); body.innerHTML = '';
+    var arena = el('div', 'battle-arena');
+    var top = el('div', 'arena-top');
+    var pName = localStorage.getItem('tb_current_user') || 'YOU';
+    top.appendChild(el('div', '', 'FOCUS BATTLE MODE // 10段到達で決着'));
+    var quitBtn = el('button', 'inline-submit', 'ロビーに戻る');
+    var escSpan = el('span', 'esc-badge', 'Esc');
+    quitBtn.prepend(escSpan);
+    quitBtn.onclick = function() { stopBattle(); renderPage('bomb'); };
+    top.appendChild(quitBtn); arena.appendChild(top);
+
+    var fields = el('div', 'arena-fields');
+    var pBox = el('div', 'field-box player');
+    pBox.appendChild(el('div', 'field-head', pName + '（あなた）'));
+    var pStack = el('div', 'bomb-stack'); pStack.id = 'pStack';
+    var pCount = el('div', 'field-head', '爆弾: 0 / 10'); pCount.id = 'pCount';
+    pBox.append(pStack, pCount);
+
+    var core = el('div', 'typing-core');
+    var cMeter = el('div', 'chain-meter', 'READY'); cMeter.id = 'chainMeter';
+    var barBg = el('div', 'chain-bar-bg');
+    var barFill = el('div', 'chain-bar-fill'); barFill.id = 'chainBar';
+    barBg.appendChild(barFill);
+    var wJp = el('div', 'word-jp', ''); wJp.id = 'wJp';
+    var wRo = el('div', 'word-ro');
+    var sDone = el('span', 'ro-done', ''); sDone.id = 'sDone';
+    var sLeft = el('span', 'ro-left', ''); sLeft.id = 'sLeft';
+    wRo.append(sDone, sLeft);
+    var bLog = el('div', 'battle-log', 'キーボードを直接タイプして攻撃！'); bLog.id = 'bLog';
+    core.append(cMeter, barBg, wJp, wRo, bLog);
+
+    var eBox = el('div', 'field-box enemy');
+    eBox.appendChild(el('div', 'field-head', 'CPU（Lv.1）'));
+    var eStack = el('div', 'bomb-stack'); eStack.id = 'eStack';
+    var eCount = el('div', 'field-head', '爆弾: 0 / 10'); eCount.id = 'eCount';
+    eBox.append(eStack, eCount);
+
+    fields.append(pBox, core, eBox); arena.appendChild(fields); body.appendChild(arena);
+    nextWord(); updateArenaUI();
+
+    battleTimer = setInterval(function() {
+      if (!battleActive || chain <= 0) return;
+      chainTime -= 100;
+      var bar = document.getElementById('chainBar');
+      if (bar) bar.style.width = Math.max(0, (chainTime / 4500) * 100) + '%';
+      if (chainTime <= 0) { chain = 0; const cm = document.getElementById('chainMeter'); if (cm) cm.textContent = 'CHAIN RESET'; }
+    }, 100);
+
+    cpuTimer = setInterval(function() {
+      if (!battleActive) return;
+      if (eBombs > 0) { eBombs--; setLog('CPUが爆弾を1段相殺した！'); }
+      else { pBombs += 2; setLog('CPUの攻撃！爆弾が2段降り注いだ！'); }
+      updateArenaUI(); checkJudge();
+    }, 5200);
+  }
+
+  function nextWord() {
+    curWord = wordBank[Math.floor(Math.random() * wordBank.length)];
+    tokens = buildTokens(curWord.hira); tokenIdx = 0; subTyped = '';
+    document.getElementById('wJp').textContent = curWord.jp;
+    renderRomaGuide();
+  }
+  function setLog(txt) { const l = document.getElementById('bLog'); if (l) l.textContent = txt; }
+  function updateArenaUI() {
+    var ps = document.getElementById('pStack'), es = document.getElementById('eStack');
+    if (!ps || !es) return;
+    ps.innerHTML = ''; es.innerHTML = '';
+    for (let i = 0; i < Math.min(10, pBombs); i++) ps.appendChild(el('div', 'bomb-block', 'BOMB'));
+    for (let j = 0; j < Math.min(10, eBombs); j++) es.appendChild(el('div', 'bomb-block', 'BOMB'));
+    document.getElementById('pCount').textContent = '爆弾: ' + pBombs + ' / 10';
+    document.getElementById('eCount').textContent = '爆弾: ' + eBombs + ' / 10';
+  }
+  function checkJudge() {
+    if (eBombs >= 10) {
+      stopBattle();
+      var wins = parseInt(localStorage.getItem('tb_wins') || '0', 10) + 1;
+      localStorage.setItem('tb_wins', wins);
+      document.getElementById('wJp').textContent = 'YOU WIN!!';
+      document.getElementById('sDone').textContent = '完全勝利！'; document.getElementById('sLeft').textContent = '';
+      setLog('勝利数が ' + wins + ' 勝に記録されました！');
+    } else if (pBombs >= 10) {
+      stopBattle();
+      document.getElementById('wJp').textContent = 'YOU LOSE...';
+      document.getElementById('sDone').textContent = ''; document.getElementById('sLeft').textContent = '爆弾が限界を超えた';
+      setLog('リベンジするには上のボタンから戻って再戦！');
+    }
+  }
+
+  window.addEventListener('keydown', function(e) {
+    if (battleActive && e.key === 'Escape') { stopBattle(); renderPage('bomb'); return; }
+    if (!battleActive || !curWord || e.key.length !== 1) return;
+    var ch = e.key.toLowerCase();
+    var curTok = tokens[tokenIdx];
+    var cand = subTyped + ch;
+    var matched = curTok.opts.filter(o => o.startsWith(cand));
+    if (matched.length > 0) {
+      subTyped = cand;
+      if (matched.includes(cand) && (matched.length === 1 || (curTok.kana === 'ん' && cand === 'n' && tokenIdx + 1 >= tokens.length))) {
+        curTok.chosen = cand; tokenIdx++; subTyped = '';
+      } else if (false) {
+        curTok.chosen = 'n'; tokenIdx++; subTyped = '';
+      }
+      renderRomaGuide();
+      if (tokenIdx >= tokens.length) {
+        chain++; chainTime = 4500;
+        var maxC = parseInt(localStorage.getItem('tb_max_chain') || '0', 10);
+        if (chain > maxC) localStorage.setItem('tb_max_chain', chain);
+        document.getElementById('chainMeter').textContent = chain + ' 連鎖!!';
+        var atk = chain === 1 ? 1 : chain * 2;
+        if (pBombs > 0) {
+          var offset = Math.min(pBombs, atk); pBombs -= offset; atk -= offset;
+          setLog(chain + '連鎖！' + offset + '段相殺' + (atk > 0 ? ' ＋ 相手へ' + atk + '段攻撃！' : '！'));
+        } else { setLog(chain + '連鎖発動！相手へ' + atk + '段の爆弾を送信！'); }
+        eBombs += atk; updateArenaUI(); checkJudge();
+        if (battleActive) nextWord();
+      }
+    }
+  });
+
+  function showNotice(parent, msg, isWarn) {
+    var old = document.getElementById('inlineNotice'); if (old) old.remove();
+    var n = el('div', isWarn ? 'status-banner warn' : 'status-banner', msg); n.id = 'inlineNotice'; parent.prepend(n);
+  }
+
+  function handleAuth(sideBox) {
+    var u = document.getElementById('authUser').value.trim(), p = document.getElementById('authPass').value.trim();
+    if (!u || !p) { showNotice(sideBox, 'ユーザー名とパスワードを入力してください', true); return; }
+    var users = JSON.parse(localStorage.getItem('tb_users') || '{}');
+    if (isRegisterMode) {
+      if (users[u]) { showNotice(sideBox, 'そのユーザー名は既に使われています', true); return; }
+      users[u] = p; localStorage.setItem('tb_users', JSON.stringify(users));
+      localStorage.setItem('tb_current_user', u); isRegisterMode = false; renderPage('home');
+    } else {
+      if (!users[u]) { users[u] = p; localStorage.setItem('tb_users', JSON.stringify(users)); }
+      else if (users[u] !== p) { showNotice(sideBox, 'パスワードが違います', true); return; }
+      localStorage.setItem('tb_current_user', u); renderPage('home');
+    }
+  }
+
+  function createLoginBox() {
+    var box = el('div', 'login-box'), cur = localStorage.getItem('tb_current_user');
+    if (cur) {
+      box.appendChild(el('div', 'login-label', 'ログイン中プレイヤーID'));
+      box.appendChild(el('div', 'logged-in-name', cur));
+      var rankInfo = el('div', '', 'ランク: H / 勝利数: ' + (localStorage.getItem('tb_wins') || '0') + '勝');
+      rankInfo.style.cssText = 'font-size:0.88rem; font-weight:800; margin-bottom:14px;';
+      box.appendChild(rankInfo);
+      var outBtn = el('button', 'login-submit', 'ログアウト');
+      outBtn.onclick = function() { localStorage.removeItem('tb_current_user'); renderPage('home'); };
+      box.appendChild(outBtn); return box;
+    }
+    box.appendChild(el('label', 'login-label', isRegisterMode ? '新規ユーザー名（1文字から可）' : 'ユーザー名またはID'));
+    var uInp = el('input', 'login-input'); uInp.id = 'authUser'; uInp.placeholder = '例: a / koba'; box.appendChild(uInp);
+    box.appendChild(el('label', 'login-label', 'パスワード'));
+    var pInp = el('input', 'login-input'); pInp.id = 'authPass'; pInp.type = 'password'; pInp.placeholder = '1文字から設定可'; box.appendChild(pInp);
+    var subBtn = el('button', 'login-submit', isRegisterMode ? '登録してログイン' : 'ログイン');
+    subBtn.onclick = function() { handleAuth(box); }; box.appendChild(subBtn);
+    var toggle = el('a', 'login-link', isRegisterMode ? 'ログイン画面に戻る' : '新規登録');
+    toggle.onclick = function() { isRegisterMode = !isRegisterMode; renderPage('home'); }; box.appendChild(toggle);
+    return box;
+  }
+
+  function createInviteWidget(center) {
+    var panel = el('div', 'inline-panel'); panel.appendChild(el('div', '', '招待する相手のIDを入力（1文字から可）'));
+    var row = el('div', 'inline-row'); const inp = el('input', 'inline-input'); inp.placeholder = '例: a / 1 / friend';
+    var sendBtn = el('button', 'inline-submit', '招待を送信');
+    sendBtn.onclick = function() {
+      var target = inp.value.trim(), sender = localStorage.getItem('tb_current_user') || 'ゲスト';
+      if (!target) { showNotice(center, '相手のIDを入力してください', true); return; }
+      if (target === sender) { showNotice(center, '自分のIDには招待を送れません！別のIDを入力してください', true); return; }
+      var mails = JSON.parse(localStorage.getItem('tb_mails') || '[]');
+      mails.unshift({ from: sender, to: target }); localStorage.setItem('tb_mails', JSON.stringify(mails));
+      inp.value = ''; showNotice(center, 'ID「' + target + '」に対戦招待を送信しました', false);
+    };
+    row.append(inp, sendBtn); panel.appendChild(row); return panel;
+  }
+
+  function renderPage(page, navEl) {
+    stopBattle();
+    document.querySelectorAll('.nav-item, .mail-btn').forEach(function(n) { n.classList.remove('active'); });
+    if (navEl) navEl.classList.add('active');
+    var body = document.getElementById('pageBody'); body.innerHTML = '';
+    var upper = el('div', 'upper-grid'), center = el('div', 'center-col'), side = el('div', 'side-col');
+    side.appendChild(createLoginBox());
+
+    if (page === 'home') {
+      var b1 = el('button', 'z-btn primary', 'ワード爆弾バトル（VS CPU）'); b1.onclick = function() { renderPage('bomb'); };
+      var b2 = el('button', 'z-btn', '対人対戦・部屋を作る'); b2.onclick = function() { renderPage('pvp'); };
+      var b3 = el('button', 'z-btn', '相手のIDを指定して招待する'); b3.onclick = function() { inviteOpen = !inviteOpen; renderPage('home'); };
+      center.append(b1, b2, b3); if (inviteOpen) center.appendChild(createInviteWidget(center));
+      upper.append(center, side); body.appendChild(upper);
+
+      var whiteSec = el('div', 'lower-white-section');
+      whiteSec.appendChild(el('div', 'white-heading', 'TYPE BOMBARD って？'));
+      whiteSec.appendChild(el('div', 'white-desc', 'ぷよぷよ風の連鎖と相殺システムを取り入れた、本格対戦タイピングゲームです。打ち切った単語が爆弾になって相手に降り注ぎ、素早く連続で打ち切ることで大連鎖が発生します。'));
+      var stats = el('div', 'white-stats');
+      var addStat = function(label, val) { const item = el('div', 'w-stat-item'); item.append(el('div', 'w-stat-label', label), el('div', 'w-stat-val', val)); stats.appendChild(item); };
+      addStat('最高連鎖記録', (localStorage.getItem('tb_max_chain') || '0') + ' 連鎖');
+      addStat('通算勝利数', (localStorage.getItem('tb_wins') || '0') + ' 勝');
+      addStat('現在のランク', 'H');
+      whiteSec.appendChild(stats); body.appendChild(whiteSec);
+    } else if (page === 'bomb') {
+      var b1 = el('button', 'z-btn primary', 'VS CPU バトルを開始する'); b1.onclick = startBattle;
+      center.appendChild(b1); upper.append(center, side); body.appendChild(upper);
+      var whiteSec = el('div', 'lower-white-section');
+      whiteSec.appendChild(el('div', 'white-heading', 'バトルルール'));
+      whiteSec.appendChild(el('div', 'white-desc', '表示される単語を正確にタイプして打ち切ると、相手のフィールドに爆弾を送り込めます。4.5秒以内に連続で打ち切ると連鎖が発生し、送る爆弾が激増します。'));
+      body.appendChild(whiteSec);
+    } else if (page === 'pvp') {
+      var b1 = el('button', 'z-btn primary', 'オンライン対戦（ランダム）'); b1.onclick = function() { showNotice(center, 'オンラインマッチング待機ルームを準備中です', false); };
+      var b2 = el('button', 'z-btn', '友人と対戦（ID指定招待）'); b2.onclick = function() { inviteOpen = !inviteOpen; renderPage('pvp'); };
+      center.append(b1, b2); if (inviteOpen) center.appendChild(createInviteWidget(center));
+      upper.append(center, side); body.appendChild(upper);
+      var whiteSec = el('div', 'lower-white-section');
+      whiteSec.appendChild(el('div', 'white-heading', 'ID対戦について'));
+      whiteSec.appendChild(el('div', 'white-desc', '右上のログインボックスで好きな1文字以上のユーザー名でログインすると、友達とID指定で対戦できます。'));
+      body.appendChild(whiteSec);
+    } else if (page === 'mail') {
+      var mails = JSON.parse(localStorage.getItem('tb_mails') || '[]');
+      var box = el('div', 'inline-panel'); box.appendChild(el('div', '', '招待メール一覧（ポップアップなしで受諾可能）'));
+      if (mails.length === 0) { box.appendChild(el('div', 'status-banner', '現在届いている対戦招待はありません。')); }
+      else {
+        mails.forEach(function(m, idx) {
+          var row = el('div', 'inline-row');
+          row.style.cssText = 'align-items:center; justify-content:space-between; background:#0f172a; padding:10px 14px; border:1px solid #38bdf8;';
+          row.appendChild(el('div', '', '送信者: ' + m.from + ' → 宛先ID: ' + m.to));
+          var acc = el('button', 'inline-submit', '対戦を受ける');
+          acc.onclick = function() { mails.splice(idx, 1); localStorage.setItem('tb_mails', JSON.stringify(mails)); startBattle(); };
+          row.appendChild(acc); box.appendChild(row);
+        });
+      }
+      center.appendChild(box); upper.append(center, side); body.appendChild(upper);
+    }
+  }
+</script>
+<style>
+  body.in-battle .sidebar, body.in-battle .top-title { display: none !important; }
+  body.in-battle .battle-arena { position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100vh !important; max-width: none !important; margin: 0 !important; z-index: 9999 !important; background: rgba(7, 11, 20, 0.98) !important; padding: 28px 40px !important; display: flex !important; flex-direction: column !important; }
+  body.in-battle .arena-fields { flex: 1 !important; grid-template-columns: 240px 1fr 240px !important; gap: 28px !important; }
+  body.in-battle .bomb-stack { height: auto !important; flex: 1 !important; }
+</style>
+<script>
+  var _origStart = startBattle;
+  startBattle = function() {
+    _origStart();
+    document.body.classList.add('in-battle');
+  };
+  var _origStop = stopBattle;
+  stopBattle = function() {
+    _origStop();
+    document.body.classList.remove('in-battle');
+  };
+</script>
+<script>
+  var cpuLevel = 1;
+
+  wordBank.push(
+    { jp: '絶対零度', hira: 'ぜったいれいど' }, { jp: '一撃必殺', hira: 'いちげきひっさつ' },
+    { jp: '神速領域', hira: 'しんそくりょういき' }, { jp: '超新星爆発', hira: 'ちょうしんせいばくはつ' },
+    { jp: '光速突破', hira: 'こうそくとっぱ' }, { jp: '無限連鎖', hira: 'むげんれんさ' },
+    { jp: '完全無欠', hira: 'かんぜんむけつ' }, { jp: '疾風怒濤', hira: 'しっぷうどとう' },
+    { jp: '電脳空間', hira: 'でんのうくうかん' }, { jp: '量子計算機', hira: 'りょうしけいさんき' },
+    { jp: '最終防衛線', hira: 'さいしゅうぼうえいせん' }, { jp: '臨界点突破', hira: 'りんかいてんとっぱ' },
+    { jp: '天地開闢', hira: 'てんちかいびゃく' }, { jp: '森羅万象', hira: 'しんらばんしょう' },
+    { jp: '明鏡止水', hira: 'めいきょうしすい' }, { jp: '縦横無尽', hira: 'じゅうおうむじん' },
+    { jp: '乾坤一擲', hira: 'けんこんいってき' }, { jp: '臥薪嘗胆', hira: 'がしんしょうたん' },
+    { jp: '四面楚歌', hira: 'しめんそか' }, { jp: '背水之陣', hira: 'はいすいのじん' },
+    { jp: '風林火山', hira: 'ふうりんかざん' }, { jp: '百花繚乱', hira: 'ひゃっかりょうらん' },
+    { jp: '竜頭蛇尾', hira: 'りゅうとうだび' }, { jp: '画竜点睛', hira: 'がりょうてんせい' },
+    { jp: '虎視眈眈', hira: 'こしたんたん' }, { jp: '唯我独尊', hira: 'ゆいがどくそん' },
+    { jp: '不撓不屈', hira: 'ふとうふくつ' }, { jp: '泰然自若', hira: 'たいぜんじじゃく' },
+    { jp: '銀河鉄道', hira: 'ぎんがてつどう' }, { jp: '人工知能', hira: 'じんこうちのう' },
+    { jp: '重力制御', hira: 'じゅうりょくせいぎょ' }, { jp: '亜空間跳躍', hira: 'あくうかんちょうやく' },
+    { jp: '超伝導物質', hira: 'ちょうでんどうぶっしつ' }, { jp: '衛星軌道上', hira: 'えいせいきどうじょう' },
+    { jp: '電磁波攻撃', hira: 'でんじはこうげき' }, { jp: '光ファイバー', hira: 'ひかりふぁいばー' },
+    { jp: '極限状態', hira: 'きょくげんじょうたい' }, { jp: '天変地異', hira: 'てんぺんちい' },
+    { jp: '一期一会', hira: 'いちごいちえ' }, { jp: '以心伝心', hira: 'いしんでんしん' },
+    { jp: '温故知新', hira: 'おんこちしん' }, { jp: '奇想天外', hira: 'きそうてんがい' },
+    { jp: '五里霧中', hira: 'ごりむちゅう' }, { jp: '自画自賛', hira: 'じがじさん' },
+    { jp: '自業自得', hira: 'じごうじとく' }, { jp: '七転八倒', hira: 'しちてんばっとう' },
+    { jp: '弱肉強食', hira: 'じゃくにくきょうしょく' }, { jp: '十人十色', hira: 'じゅうにんといろ' },
+    { jp: '晴耕雨読', hira: 'せいこううどく' }, { jp: '前代未聞', hira: 'ぜんだいみもん' },
+    { jp: '大器晩成', hira: 'たいきばんせい' }, { jp: '単刀直入', hira: 'たんとうちょくにゅう' },
+    { jp: '津々浦々', hira: 'つつうらうら' }, { jp: '東奔西走', hira: 'とうほんせいそう' },
+    { jp: '二人三脚', hira: 'ににんさんきゃく' }, { jp: '半信半疑', hira: 'はんしんはんぎ' },
+    { jp: '美辞麗句', hira: 'びじれいく' }, { jp: '粉骨砕身', hira: 'ふんこつさいしん' },
+    { jp: '無我夢中', hira: 'むがむちゅう' }, { jp: '油断大敵', hira: 'ゆだんたいてき' },
+    { jp: '臨機応変', hira: 'りんきおうへん' }, { jp: '老若男女', hira: 'ろうにゃくなんにょ' },
+    { jp: '和洋折衷', hira: 'わようせっちゅう' }, { jp: '一網打尽', hira: 'いちもうだじん' },
+    { jp: '言語道断', hira: 'ごんごどうだん' }, { jp: '絶体絶命', hira: 'ぜったいぜつめい' }
+  );
+
+  // 勝敗決定時はタイマーだけ止め、ロビーに戻るまでフルスクリーン画面を維持
+  function endMatchOnly() {
+    battleActive = false;
+    clearInterval(battleTimer);
+    clearInterval(cpuTimer);
+  }
+
+  checkJudge = function() {
+    if (eBombs >= 10) {
+      endMatchOnly();
+      var wins = parseInt(localStorage.getItem('tb_wins') || '0', 10) + 1;
+      localStorage.setItem('tb_wins', wins);
+      var bestLv = parseInt(localStorage.getItem('tb_best_lv') || '0', 10);
+      if (cpuLevel > bestLv) localStorage.setItem('tb_best_lv', cpuLevel);
+      document.getElementById('wJp').textContent = 'YOU WIN!! (Lv.' + cpuLevel + ' 撃破)';
+      document.getElementById('sDone').textContent = '完全勝利！';
+      document.getElementById('sLeft').textContent = '';
+      setLog('勝利数: ' + wins + '勝 // 右上の「ロビーに戻る」か Esc で帰還');
+    } else if (pBombs >= 10) {
+      endMatchOnly();
+      document.getElementById('wJp').textContent = 'YOU LOSE... (Lv.' + cpuLevel + ')';
+      document.getElementById('sDone').textContent = '';
+      document.getElementById('sLeft').textContent = '爆弾が限界を超えた';
+      setLog('リベンジするには右上の「ロビーに戻る」か Esc を押してください');
+    }
+  };
+
+  // Escキーは勝敗決定後（in-battle中）でもロビーに戻れるように拡張
+  window.addEventListener('keydown', function(e) {
+    if (document.body.classList.contains('in-battle') && e.key === 'Escape') {
+      stopBattle();
+      renderPage('bomb');
+    }
+  });
+
+  // Lv.1〜Lv.30対応のバトル開始処理（Lv.30は600打鍵/分＝秒間10打鍵要求）
+  startBattle = function() {
+    stopBattle();
+    battleActive = true; pBombs = 0; eBombs = 0; chain = 0; chainTime = 0;
+    document.body.classList.add('in-battle');
+    var body = document.getElementById('pageBody'); body.innerHTML = '';
+
+    var reqKpm = Math.round(120 + (cpuLevel - 1) * (480 / 29));
+    var intervalMs = Math.max(1050, Math.round(5400 - (cpuLevel - 1) * 150));
+    var cpuPower = cpuLevel >= 25 ? 3 : (cpuLevel >= 12 ? 2 : 2);
+
+    var arena = el('div', 'battle-arena');
+    var top = el('div', 'arena-top');
+    var pName = localStorage.getItem('tb_current_user') || 'YOU';
+    top.appendChild(el('div', '', 'FOCUS BATTLE // CPU Lv.' + cpuLevel + '（目安要求: ' + reqKpm + ' 打鍵/分）'));
+    var quitBtn = el('button', 'inline-submit', 'ロビーに戻る');
+    var escSpan = el('span', 'esc-badge', 'Esc');
+    quitBtn.prepend(escSpan);
+    quitBtn.onclick = function() { stopBattle(); renderPage('bomb'); };
+    top.appendChild(quitBtn); arena.appendChild(top);
+
+    var fields = el('div', 'arena-fields');
+    var pBox = el('div', 'field-box player');
+    pBox.appendChild(el('div', 'field-head', pName + '（あなた）'));
+    var pStack = el('div', 'bomb-stack'); pStack.id = 'pStack';
+    var pCount = el('div', 'field-head', '爆弾: 0 / 10'); pCount.id = 'pCount';
+    pBox.append(pStack, pCount);
+
+    var core = el('div', 'typing-core');
+    var cMeter = el('div', 'chain-meter', 'READY'); cMeter.id = 'chainMeter';
+    var barBg = el('div', 'chain-bar-bg');
+    var barFill = el('div', 'chain-bar-fill'); barFill.id = 'chainBar';
+    barBg.appendChild(barFill);
+    var wJp = el('div', 'word-jp', ''); wJp.id = 'wJp';
+    var wRo = el('div', 'word-ro');
+    var sDone = el('span', 'ro-done', ''); sDone.id = 'sDone';
+    var sLeft = el('span', 'ro-left', ''); sLeft.id = 'sLeft';
+    wRo.append(sDone, sLeft);
+    var bLog = el('div', 'battle-log', 'キーボードを直接タイプして攻撃！'); bLog.id = 'bLog';
+    core.append(cMeter, barBg, wJp, wRo, bLog);
+
+    var eBox = el('div', 'field-box enemy');
+    eBox.appendChild(el('div', 'field-head', 'CPU（Lv.' + cpuLevel + '）'));
+    var eStack = el('div', 'bomb-stack'); eStack.id = 'eStack';
+    var eCount = el('div', 'field-head', '爆弾: 0 / 10'); eCount.id = 'eCount';
+    eBox.append(eStack, eCount);
+
+    fields.append(pBox, core, eBox); arena.appendChild(fields); body.appendChild(arena);
+    nextWord(); updateArenaUI();
+
+    battleTimer = setInterval(function() {
+      if (!battleActive || chain <= 0) return;
+      chainTime -= 100;
+      var bar = document.getElementById('chainBar');
+      if (bar) bar.style.width = Math.max(0, (chainTime / 4500) * 100) + '%';
+      if (chainTime <= 0) { chain = 0; const cm = document.getElementById('chainMeter'); if (cm) cm.textContent = 'CHAIN RESET'; }
+    }, 100);
+
+    cpuTimer = setInterval(function() {
+      if (!battleActive) return;
+      if (eBombs > 0) {
+        var def = cpuLevel >= 20 ? Math.min(eBombs, 2) : 1;
+        eBombs -= def;
+        setLog('CPU(Lv.' + cpuLevel + ')が爆弾を' + def + '段相殺した！');
+      } else {
+        pBombs += cpuPower;
+        setLog('CPU(Lv.' + cpuLevel + ')の猛攻！爆弾が' + cpuPower + '段降り注いだ！');
+      }
+      updateArenaUI(); checkJudge();
+    }, intervalMs);
+  };
+
+  // バトル準備画面に Lv.1〜Lv.30 選択パネルを追加
+  var _origRender = renderPage;
+  renderPage = function(page, navEl) {
+    _origRender(page, navEl);
+    if (page === 'bomb') {
+      var center = document.querySelector('.center-col');
+      if (!center) return;
+      var lvPanel = el('div', 'inline-panel');
+      var reqKpm = Math.round(120 + (cpuLevel - 1) * (480 / 29));
+      var rankTag = cpuLevel >= 28 ? '【神域・600打鍵/分級】' : (cpuLevel >= 20 ? '【超上級】' : (cpuLevel >= 10 ? '【中級】' : '【初級】'));
+      var header = el('div', '', '対戦CPUレベル選択：Lv.' + cpuLevel + ' ' + rankTag + '（目安: ' + reqKpm + ' 打鍵/分）');
+      header.style.fontWeight = '900';
+      header.style.color = cpuLevel >= 28 ? '#fde047' : '#7dd3fc';
+
+      var grid = document.createElement('div');
+      grid.style.cssText = 'display:grid; grid-template-columns: repeat(10, 1fr); gap:6px; margin-top:6px;';
+      for (let lv = 1; lv <= 30; lv++) {
+        var btn = document.createElement('button');
+        btn.textContent = lv;
+        var isSel = (lv === cpuLevel);
+        btn.style.cssText = 'padding:8px 0; font-weight:900; cursor:pointer; border:1px solid ' + (lv >= 28 ? '#fde047' : '#38bdf8') + '; background:' + (isSel ? '#38bdf8' : '#0f172a') + '; color:' + (isSel ? '#0f172a' : (lv >= 28 ? '#fde047' : '#fff')) + ';';
+        btn.onclick = function() { cpuLevel = lv; renderPage('bomb'); };
+        grid.appendChild(btn);
+      }
+      lvPanel.append(header, grid);
+      center.insertBefore(lvPanel, center.firstChild);
+    }
+  };
+</script>
+<style>
+  .result-overlay { position: fixed; inset: 0; z-index: 10000; background: rgba(4, 8, 16, 0.86); backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; padding: 24px; }
+  .result-grid { max-width: 1040px; width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+  .res-card { background: rgba(12, 18, 32, 0.96); border: 2px solid #38bdf8; border-top: 6px solid #38bdf8; padding: 26px 30px; color: #f8fafc; box-shadow: 0 16px 40px rgba(0,0,0,0.9); position: relative; }
+  .res-card.right { border-color: #fde047; border-top-color: #fde047; }
+  .res-banner { font-size: 1.5rem; font-weight: 900; letter-spacing: 3px; text-align: center; padding-bottom: 12px; margin-bottom: 18px; border-bottom: 2px solid rgba(56, 189, 248, 0.4); }
+  .res-row { display: flex; justify-content: space-between; align-items: baseline; font-size: 1.15rem; font-weight: 900; margin-bottom: 12px; }
+  .res-val { font-family: monospace; font-size: 1.45rem; color: #38bdf8; }
+  .res-title-badge { text-align: center; font-size: 2.1rem; font-weight: 900; color: #fde047; text-shadow: 0 0 16px rgba(253, 224, 71, 0.6); margin: 14px 0 18px; padding: 10px; background: rgba(253, 224, 71, 0.1); border-left: 5px solid #fde047; border-right: 5px solid #fde047; letter-spacing: 4px; }
+  .res-sub { font-size: 0.92rem; color: #94a3b8; font-weight: 800; margin-bottom: 8px; }
+  .res-pt { font-size: 1.35rem; font-weight: 900; color: #7dd3fc; margin: 12px 0; }
+  .res-rank { font-size: 1.5rem; font-weight: 900; color: #f43f5e; }
+  .exp-formula { font-size: 1.15rem; font-weight: 900; text-align: center; background: rgba(15, 23, 42, 0.9); border: 1px solid #475569; padding: 14px; margin-bottom: 18px; line-height: 1.7; }
+  .exp-bar-wrap { width: 100%; height: 14px; background: #1e293b; border: 1px solid #fde047; margin: 8px 0 20px; }
+  .exp-bar-fill { height: 100%; background: linear-gradient(90deg, #f59e0b, #fde047); transition: width 0.4s; }
+  .res-btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .res-btn { padding: 14px 12px; font-size: 1rem; font-weight: 900; cursor: pointer; border: 1px solid #38bdf8; background: #0f172a; color: #fff; transition: 0.15s; text-align: center; }
+  .res-btn:hover { background: #38bdf8; color: #0f172a; }
+  .res-btn.primary { border-color: #fde047; color: #fde047; }
+  .res-btn.primary:hover { background: #fde047; color: #0f172a; }
+</style>
+<script>
+  var matchStartTime = 0, totalCorrectKeys = 0, totalMissKeys = 0, maxMatchChain = 0, resultOpen = false;
+
+  var _prevStart = startBattle;
+  startBattle = function() {
+    var oldRes = document.getElementById('resultOverlay');
+    if (oldRes) oldRes.remove();
+    resultOpen = false;
+    matchStartTime = Date.now();
+    totalCorrectKeys = 0;
+    totalMissKeys = 0;
+    maxMatchChain = 0;
+    _prevStart();
+  };
+
+  var _prevStop = stopBattle;
+  stopBattle = function() {
+    var oldRes = document.getElementById('resultOverlay');
+    if (oldRes) oldRes.remove();
+    resultOpen = false;
+    _prevStop();
+  };
+
+  window.addEventListener('keydown', function(e) {
+    if (resultOpen) {
+      var k = e.key.toLowerCase();
+      if (k === 'r') { startBattle(); return; }
+      if (k === 'n' && cpuLevel < 30) { cpuLevel++; startBattle(); return; }
+      if (k === 'm' || e.key === 'Escape') { stopBattle(); renderPage('bomb'); return; }
+      return;
+    }
+    if (!battleActive || !curWord || e.key.length !== 1) return;
+    var ch = e.key.toLowerCase();
+    var curTok = tokens[tokenIdx];
+    var cand = subTyped + ch;
+    var matched = curTok.opts.filter(o => o.startsWith(cand));
+    if (matched.length > 0) {
+      totalCorrectKeys++;
+      if (chain + 1 > maxMatchChain) maxMatchChain = chain + 1;
+    } else if (/[a-z0-9\-]/.test(ch)) {
+      totalMissKeys++;
+    }
+  }, true);
+
+  function getSpeedTitle(kpm) {
+    if (kpm >= 600) return '光速の神指';
+    if (kpm >= 500) return '閃光の魔指';
+    if (kpm >= 420) return '狂速の指';
+    if (kpm >= 320) return '疾風の打鍵士';
+    if (kpm >= 220) return '熟練タイパー';
+    return '新米ボンバー';
+  }
+
+  function getRankName(pt) {
+    if (pt >= 580) return 'Z+';
+    if (pt >= 500) return 'Z';
+    if (pt >= 420) return 'S+';
+    if (pt >= 340) return 'S';
+    if (pt >= 260) return 'A';
+    if (pt >= 180) return 'B';
+    if (pt >= 100) return 'C';
+    return 'H';
+  }
+
+  function showResultModal(isWin) {
+    resultOpen = true;
+    var elapsedMin = Math.max(0.05, (Date.now() - matchStartTime) / 60000);
+    var kpm = Math.round(totalCorrectKeys / elapsedMin);
+    var totalKeys = totalCorrectKeys + totalMissKeys;
+    var acc = totalKeys > 0 ? Math.round((totalCorrectKeys / totalKeys) * 100) : 100;
+    var pt = Math.round(kpm * (acc / 100));
+
+    var prevAvgKpm = parseInt(localStorage.getItem('tb_avg_kpm') || String(kpm), 10);
+    var newAvgKpm = Math.round((prevAvgKpm + kpm) / 2);
+    localStorage.setItem('tb_avg_kpm', newAvgKpm);
+
+    var prevAvgAcc = parseInt(localStorage.getItem('tb_avg_acc') || String(acc), 10);
+    var newAvgAcc = Math.round((prevAvgAcc + acc) / 2);
+    localStorage.setItem('tb_avg_acc', newAvgAcc);
+
+    var rank = getRankName(pt);
+    localStorage.setItem('tb_rank', rank);
+
+    var winBonus = isWin ? (cpuLevel * 25) : 0;
+    var gainedExp = Math.max(5, totalCorrectKeys - (totalMissKeys * 3) + winBonus);
+    var pLv = parseInt(localStorage.getItem('tb_player_lv') || '1', 10);
+    var pExp = parseInt(localStorage.getItem('tb_player_exp') || '0', 10) + gainedExp;
+    while (pExp >= pLv * 100) {
+      pExp -= pLv * 100;
+      pLv++;
+    }
+    localStorage.setItem('tb_player_lv', pLv);
+    localStorage.setItem('tb_player_exp', pExp);
+    var needExp = (pLv * 100) - pExp;
+
+    var ov = el('div', 'result-overlay'); ov.id = 'resultOverlay';
+    var grid = el('div', 'result-grid');
+
+    var left = el('div', 'res-card');
+    left.appendChild(el('div', 'res-banner', isWin ? 'VICTORY // CPU Lv.' + cpuLevel + ' 撃破' : 'DEFEAT // CPU Lv.' + cpuLevel));
+    var r1 = el('div', 'res-row');
+    r1.append(el('span', '', 'タイプ速度'), el('span', 'res-val', kpm + ' 打鍵/分'));
+    var r2 = el('div', 'res-row');
+    r2.append(el('span', '', '正確性 ' + acc + '%'), el('span', 'res-val', 'ミス ' + totalMissKeys + ' 回'));
+    var badge = el('div', 'res-title-badge', getSpeedTitle(kpm));
+    var sub1 = el('div', 'res-sub', '平均タイプ速度: ' + prevAvgKpm + ' → ' + newAvgKpm + ' 打鍵/分');
+    var sub2 = el('div', 'res-sub', '平均正確性: ' + prevAvgAcc + '% → ' + newAvgAcc + '%');
+    var ptLine = el('div', 'res-pt', 'ボンバーpt（速度×正確性）: ' + kpm + ' × ' + acc + '% = ' + pt + ' pt');
+    var rkLine = el('div', 'res-rank', 'プレイヤーランク: ' + rank);
+    left.append(r1, r2, badge, sub1, sub2, ptLine, rkLine);
+
+    var right = el('div', 'res-card right');
+    right.appendChild(el('div', 'res-banner', 'BATTLE REWARD & EXP'));
+    var formula = el('div', 'exp-formula');
+    formula.innerHTML = totalCorrectKeys + ' 打 - ( ' + totalMissKeys + ' ミス × 3 )' + (isWin ? ' + 撃破ボーナス ' + winBonus : '') + '<br><span style="color:#fde047; font-size:1.5rem;">= +' + gainedExp + ' EXP</span>';
+    var lvHead = el('div', 'res-row');
+    lvHead.append(el('span', '', 'PLAYER LV. ' + pLv), el('span', 'res-val', 'あと ' + needExp + ' EXP'));
+    var barWrap = el('div', 'exp-bar-wrap');
+    var barFill = el('div', 'exp-bar-fill');
+    barFill.style.width = Math.min(100, Math.round((pExp / (pLv * 100)) * 100)) + '%';
+    barWrap.appendChild(barFill);
+
+    var btnGrid = el('div', 'res-btn-grid');
+    var bRetry = el('button', 'res-btn primary', 'もう一回 (R)');
+    bRetry.onclick = startBattle;
+    var bNext = el('button', 'res-btn primary', isWin && cpuLevel < 30 ? '次のLv.' + (cpuLevel + 1) + 'へ (N)' : 'Lv.選択へ (N)');
+    bNext.onclick = function() {
+      if (isWin && cpuLevel < 30) { cpuLevel++; startBattle(); }
+      else { stopBattle(); renderPage('bomb'); }
+    };
+    var bLobby = el('button', 'res-btn', 'メニューに戻る (M)');
+    bLobby.onclick = function() { stopBattle(); renderPage('bomb'); };
+    var bHome = el('button', 'res-btn', 'ホームへ (Esc)');
+    bHome.onclick = function() { stopBattle(); renderPage('home'); };
+    btnGrid.append(bRetry, bNext, bLobby, bHome);
+
+    right.append(formula, lvHead, barWrap, btnGrid);
+    grid.append(left, right);
+    ov.appendChild(grid);
+    document.body.appendChild(ov);
+  }
+
+  checkJudge = function() {
+    if (eBombs >= 10) {
+      endMatchOnly();
+      var wins = parseInt(localStorage.getItem('tb_wins') || '0', 10) + 1;
+      localStorage.setItem('tb_wins', wins);
+      showResultModal(true);
+    } else if (pBombs >= 10) {
+      endMatchOnly();
+      showResultModal(false);
+    }
+  };
+</script>
+<script>
+  var waitingForStart = false;
+
+  // 難読四字熟語を廃止し、パッと見て一瞬で読める分かりやすいワードに総入れ替え
+  wordBank.length = 0;
+  wordBank.push(
+    { jp: '一発逆転', hira: 'いっぱつぎゃくてん' }, { jp: '完全勝利', hira: 'かんぜんしょうり' },
+    { jp: '電光石火', hira: 'でんこうせっか' }, { jp: '宇宙飛行士', hira: 'うちゅうひこうし' },
+    { jp: '高速タイピング', hira: 'こうそくたいぴんぐ' }, { jp: '限界突破', hira: 'げんかいとっぱ' },
+    { jp: '最終決戦', hira: 'さいしゅうけっせん' }, { jp: '全力疾走', hira: 'ぜんりょくしっそう' },
+    { jp: '大逆転劇', hira: 'だいぎゃくてんげき' }, { jp: '世界記録更新', hira: 'せかいきろくこうしん' },
+    { jp: '連続コンボ', hira: 'れんぞくこんぼ' }, { jp: '爆弾投下', hira: 'ばくだんとうか' },
+    { jp: '人工知能', hira: 'じんこうちのう' }, { jp: '超特急列車', hira: 'ちょうとっきゅうれっしゃ' },
+    { jp: '自動販売機', hira: 'じどうはんばいき' }, { jp: '携帯電話', hira: 'けいたいでんわ' },
+    { jp: '新幹線', hira: 'しんかんせん' }, { jp: '夏休み', hira: 'なつやすみ' },
+    { jp: '冬休み', hira: 'ふゆやすみ' }, { jp: '修学旅行', hira: 'しゅうがくりょこう' },
+    { jp: '文化祭', hira: 'ぶんかさい' }, { jp: '体育祭', hira: 'たいいくさい' },
+    { jp: '期末テスト', hira: 'きまつてすと' }, { jp: '全国大会', hira: 'ぜんこくたいかい' },
+    { jp: '優勝候補', hira: 'ゆうしょうこうほ' }, { jp: '日本代表', hira: 'にほんだいひょう' },
+    { jp: 'オリンピック', hira: 'おりんぴっく' }, { jp: 'サッカーボール', hira: 'さっかーぼーる' },
+    { jp: '野球観戦', hira: 'やきゅうかんせん' }, { jp: 'バスケットボール', hira: 'ばすけっとぼーる' },
+    { jp: 'ハンバーグ定食', hira: 'はんばーぐていしょく' }, { jp: 'カレーライス', hira: 'かれーらいす' },
+    { jp: 'ラーメン大盛り', hira: 'らーめんおおもり' }, { jp: '寿司ネタ', hira: 'すしねた' },
+    { jp: '焼肉食べ放題', hira: 'やきにくたべほうだい' }, { jp: 'チョコレート', hira: 'ちょこれーと' },
+    { jp: 'アイスクリーム', hira: 'あいすくりーむ' }, { jp: 'ショートケーキ', hira: 'しょーとけーき' },
+    { jp: 'メロンソーダ', hira: 'めろんそーだ' }, { jp: 'おにぎり', hira: 'おにぎり' },
+    { jp: '味噌汁', hira: 'みそしる' }, { jp: '唐揚げ弁当', hira: 'からあげべんとう' },
+    { jp: '天気予報', hira: 'てんきよほう' }, { jp: '流れ星', hira: 'ながれぼし' },
+    { jp: '太陽系', hira: 'たいようけい' }, { jp: '地球温暖化', hira: 'ちきゅうおんだんか' },
+    { jp: '博物館', hira: 'はくぶつかん' }, { jp: '水族館', hira: 'すいぞくかん' },
+    { jp: '遊園地', hira: 'ゆうえんち' }, { jp: 'ジェットコースター', hira: 'じぇっとこーすたー' },
+    { jp: '観覧車', hira: 'かんらんしゃ' }, { jp: '映画館', hira: 'えいがかん' },
+    { jp: '図書館', hira: 'としょかん' }, { jp: 'コンビニエンスストア', hira: 'こんびにえんすすとあ' },
+    { jp: 'ゲームセンター', hira: 'げーむせんたー' }, { jp: 'オンライン対戦', hira: 'おんらいんたいせん' },
+    { jp: 'キーボード操作', hira: 'きーぼーどそうさ' }, { jp: 'パソコン画面', hira: 'ぱそこんがめん' },
+    { jp: 'インターネット', hira: 'いんたーねっと' }, { jp: 'プログラミング', hira: 'ぷろぐらみんぐ' },
+    { jp: 'パスワード入力', hira: 'ぱすわーどにゅうりょく' }, { jp: '充電完了', hira: 'じゅうでんかんりょう' },
+    { jp: 'バッテリー残量', hira: 'ばってりーざんりょう' }, { jp: '音量調節', hira: 'おんりょうちょうせつ' },
+    { jp: '目覚まし時計', hira: 'めざましどけい' }, { jp: '早寝早起き', hira: 'はやねはやおき' },
+    { jp: '一石二鳥', hira: 'いっせきにちょう' }, { jp: '十人十色', hira: 'じゅうにんといろ' },
+    { jp: '以心伝心', hira: 'いしんでんしん' }, { jp: '油断大敵', hira: 'ゆだんたいてき' },
+    { jp: '臨機応変', hira: 'りんきおうへん' }, { jp: '弱肉強食', hira: 'じゃくにくきょうしょく' },
+    { jp: '絶対合格', hira: 'ぜったいごうかく' }, { jp: '満員電車', hira: 'まんいんでんしゃ' },
+    { jp: '信号待ち', hira: 'しんごうまち' }, { jp: '横断歩道', hira: 'おうだんほどう' },
+    { jp: '自転車通学', hira: 'じてんしゃつうがく' }, { jp: '携帯電話', hira: 'けいたいでんわ' },
+    { jp: '緊急事態', hira: 'きんきゅうじたい' }, { jp: '作戦会議', hira: 'さくせんかいぎ' }
+  );
+
+  // 長音「ー」もローマ字判定に対応させる
+  romaMap['ー'] = ['-'];
+
+  var _baseStop = stopBattle;
+  stopBattle = function() {
+    waitingForStart = false;
+    _baseStop();
+  };
+
+  function beginActualBattle() {
+    waitingForStart = false;
+    battleActive = true;
+    matchStartTime = Date.now();
+    totalCorrectKeys = 0;
+    totalMissKeys = 0;
+    maxMatchChain = 0;
+
+    var reqKpm = Math.round(120 + (cpuLevel - 1) * (480 / 29));
+    var intervalMs = Math.max(1050, Math.round(5400 - (cpuLevel - 1) * 150));
+    var cpuPower = cpuLevel >= 25 ? 3 : 2;
+
+    document.getElementById('chainMeter').textContent = 'BATTLE START!!';
+    setLog('CPU(Lv.' + cpuLevel + ') とのバトル開始！打って爆弾を送り込め！');
+    nextWord();
+
+    battleTimer = setInterval(function() {
+      if (!battleActive || chain <= 0) return;
+      chainTime -= 100;
+      var bar = document.getElementById('chainBar');
+      if (bar) bar.style.width = Math.max(0, (chainTime / 4500) * 100) + '%';
+      if (chainTime <= 0) { chain = 0; const cm = document.getElementById('chainMeter'); if (cm) cm.textContent = 'CHAIN RESET'; }
+    }, 100);
+
+    cpuTimer = setInterval(function() {
+      if (!battleActive) return;
+      if (eBombs > 0) {
+        var def = cpuLevel >= 20 ? Math.min(eBombs, 2) : 1;
+        eBombs -= def;
+        setLog('CPU(Lv.' + cpuLevel + ')が爆弾を' + def + '段相殺した！');
+      } else {
+        pBombs += cpuPower;
+        setLog('CPU(Lv.' + cpuLevel + ')の攻撃！爆弾が' + cpuPower + '段降り注いだ！');
+      }
+      updateArenaUI(); checkJudge();
+    }, intervalMs);
+  }
+
+  // バトル画面を開いた直後は「スペース / エンター待ち」状態にする
+  startBattle = function() {
+    stopBattle();
+    var oldRes = document.getElementById('resultOverlay');
+    if (oldRes) oldRes.remove();
+    resultOpen = false;
+    battleActive = false;
+    waitingForStart = true;
+    pBombs = 0; eBombs = 0; chain = 0; chainTime = 0;
+    document.body.classList.add('in-battle');
+
+    var body = document.getElementById('pageBody'); body.innerHTML = '';
+    var reqKpm = Math.round(120 + (cpuLevel - 1) * (480 / 29));
+
+    var arena = el('div', 'battle-arena');
+    var top = el('div', 'arena-top');
+    var pName = localStorage.getItem('tb_current_user') || 'YOU';
+    top.appendChild(el('div', '', 'FOCUS BATTLE // CPU Lv.' + cpuLevel + '（目安要求: ' + reqKpm + ' 打鍵/分）'));
+    var quitBtn = el('button', 'inline-submit', 'ロビーに戻る');
+    var escSpan = el('span', 'esc-badge', 'Esc');
+    quitBtn.prepend(escSpan);
+    quitBtn.onclick = function() { stopBattle(); renderPage('bomb'); };
+    top.appendChild(quitBtn); arena.appendChild(top);
+
+    var fields = el('div', 'arena-fields');
+    var pBox = el('div', 'field-box player');
+    pBox.appendChild(el('div', 'field-head', pName + '（あなた）'));
+    var pStack = el('div', 'bomb-stack'); pStack.id = 'pStack';
+    var pCount = el('div', 'field-head', '爆弾: 0 / 10'); pCount.id = 'pCount';
+    pBox.append(pStack, pCount);
+
+    var core = el('div', 'typing-core');
+    var cMeter = el('div', 'chain-meter', 'STANDBY'); cMeter.id = 'chainMeter';
+    var barBg = el('div', 'chain-bar-bg');
+    var barFill = el('div', 'chain-bar-fill'); barFill.id = 'chainBar';
+    barBg.appendChild(barFill);
+    var wJp = el('div', 'word-jp', 'スペース または エンター でスタート'); wJp.id = 'wJp';
+    var wRo = el('div', 'word-ro');
+    var sDone = el('span', 'ro-done', 'PRESS SPACE / ENTER'); sDone.id = 'sDone';
+    var sLeft = el('span', 'ro-left', ''); sLeft.id = 'sLeft';
+    wRo.append(sDone, sLeft);
+    var bLog = el('div', 'battle-log', '指をホームポジションに置いて準備しよう！'); bLog.id = 'bLog';
+    core.append(cMeter, barBg, wJp, wRo, bLog);
+
+    var eBox = el('div', 'field-box enemy');
+    eBox.appendChild(el('div', 'field-head', 'CPU（Lv.' + cpuLevel + '）'));
+    var eStack = el('div', 'bomb-stack'); eStack.id = 'eStack';
+    var eCount = el('div', 'field-head', '爆弾: 0 / 10'); eCount.id = 'eCount';
+    eBox.append(eStack, eCount);
+
+    fields.append(pBox, core, eBox); arena.appendChild(fields); body.appendChild(arena);
+    updateArenaUI();
+  };
+
+  window.addEventListener('keydown', function(e) {
+    if (false) {
+      if (e.code === 'Space' || e.key === 'Enter') {
+        e.preventDefault();
+        beginActualBattle();
+      }
+    }
+  }, true);
+</script>
+<script>
+  var countdownTimer = null, isCountingDown = false;
+
+  var _cdStop = stopBattle;
+  stopBattle = function() {
+    isCountingDown = false;
+    clearInterval(countdownTimer);
+    _cdStop();
+  };
+
+  function startCountdownAndBattle() {
+    if (isCountingDown) return;
+    waitingForStart = false;
+    isCountingDown = true;
+    var count = 3;
+
+    var showCount = function() {
+      document.getElementById('chainMeter').textContent = 'COUNTDOWN';
+      document.getElementById('wJp').textContent = String(count);
+      document.getElementById('wJp').style.fontSize = '3.6rem';
+      document.getElementById('sDone').textContent = 'READY...';
+      document.getElementById('sLeft').textContent = '';
+      setLog('両手をホームポジションに構えてください！');
+    };
+
+    showCount();
+    countdownTimer = setInterval(function() {
+      count--;
+      if (count > 0) {
+        showCount();
+      } else {
+        clearInterval(countdownTimer);
+        isCountingDown = false;
+        document.getElementById('wJp').style.fontSize = '';
+        beginActualBattle();
+      }
+    }, 1000);
+  }
+
+  // スペース / エンター検知を3秒カウントダウン起動に差し替え
+  window.addEventListener('keydown', function(e) {
+    if (waitingForStart && !isCountingDown) {
+      if (e.code === 'Space' || e.key === 'Enter') {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        startCountdownAndBattle();
+      }
+    }
+  }, true);
+</script>
+<script>
+  var rankOrder = ['H', 'C', 'B', 'A', 'S', 'S+', 'Z', 'Z+'];
+
+  function getSavedRank() {
+    return localStorage.getItem('tb_best_rank') || localStorage.getItem('tb_rank') || 'H';
+  }
+
+  // リザルト表示時に最高ランクも更新保存する
+  var _origShowResult = showResultModal;
+  showResultModal = function(isWin) {
+    _origShowResult(isWin);
+    var curRank = localStorage.getItem('tb_rank') || 'H';
+    var bestRank = localStorage.getItem('tb_best_rank') || 'H';
+    if (rankOrder.indexOf(curRank) > rankOrder.indexOf(bestRank)) {
+      localStorage.setItem('tb_best_rank', curRank);
+    }
+  };
+
+  // ログインボックスとホーム画面の「H」を最新ランクに自動書き換え
+  var _rankRender = renderPage;
+  renderPage = function(page, navEl) {
+    _rankRender(page, navEl);
+    var curRank = getSavedRank();
+    var wins = localStorage.getItem('tb_wins') || '0';
+
+    // 右上ログインボックス内のランク表示を更新
+    var loginBox = document.querySelector('.login-box');
+    if (loginBox) {
+      loginBox.querySelectorAll('div').forEach(function(d) {
+        if (d.textContent.includes('ランク:')) {
+          d.textContent = 'ランク: ' + curRank + ' / 勝利数: ' + wins + '勝';
+        }
+      });
+    }
+
+    // ホーム画面下部の「現在のランク」を更新
+    document.querySelectorAll('.w-stat-item').forEach(function(item) {
+      var lbl = item.querySelector('.w-stat-label');
+      var val = item.querySelector('.w-stat-val');
+      if (lbl && val && lbl.textContent.trim() === '現在のランク') {
+        val.textContent = curRank;
+      }
+    });
+  };
+
+  // 初期表示時にも即反映させる
+  window.addEventListener('load', function() {
+    renderPage('home');
+  });
+</script>
+<script>
+  var allRanks = [
+    { name: 'H',   minRp: 0 },
+    { name: 'G',   minRp: 150 },
+    { name: 'F',   minRp: 350 },
+    { name: 'E',   minRp: 600 },
+    { name: 'D',   minRp: 950 },
+    { name: 'C',   minRp: 1400 },
+    { name: 'B',   minRp: 2000 },
+    { name: 'A',   minRp: 2800 },
+    { name: 'S',   minRp: 3800 },
+    { name: 'S+',  minRp: 5000 },
+    { name: 'SS',  minRp: 6500 },
+    { name: 'SS+', minRp: 8500 },
+    { name: 'Z',   minRp: 11000 },
+    { name: 'Z+',  minRp: 15000 }
+  ];
+
+  // 既存の勝利数があれば初期RPに自動変換して引き継ぐ
+  if (!localStorage.getItem('tb_total_rp')) {
+    var pastWins = parseInt(localStorage.getItem('tb_wins') || '0', 10);
+    localStorage.setItem('tb_total_rp', pastWins * 250);
+  }
+
+  function calcRankInfo() {
+    var rp = parseInt(localStorage.getItem('tb_total_rp') || '0', 10);
+    var idx = 0;
+    for (let i = 0; i < allRanks.length; i++) {
+      if (rp >= allRanks[i].minRp) idx = i;
+    }
+    var cur = allRanks[idx];
+    var next = allRanks[idx + 1] || null;
+    var toNext = next ? (next.minRp - rp) : 0;
+    return { name: cur.name, rp: rp, nextName: next ? next.name : 'MAX', toNext: toNext };
+  }
+
+  // リザルト表示時に累積RPを加算してランク昇格を反映
+  var _rpBaseResult = showResultModal;
+  showResultModal = function(isWin) {
+    var before = calcRankInfo();
+    _rpBaseResult(isWin);
+
+    var elapsedMin = Math.max(0.05, (Date.now() - matchStartTime) / 60000);
+    var kpm = Math.round(totalCorrectKeys / elapsedMin);
+    var totalKeys = totalCorrectKeys + totalMissKeys;
+    var acc = totalKeys > 0 ? Math.round((totalCorrectKeys / totalKeys) * 100) : 100;
+    var matchPt = Math.max(20, Math.round(kpm * (acc / 100)) + (isWin ? cpuLevel * 20 : 0));
+
+    var newRp = before.rp + matchPt;
+    localStorage.setItem('tb_total_rp', newRp);
+    var after = calcRankInfo();
+
+    var rkEl = document.querySelector('.res-rank');
+    if (rkEl) {
+      if (before.name !== after.name) {
+        rkEl.innerHTML = 'ランク昇格！ ' + before.name + ' → <span style="color:#fde047; font-size:1.8rem;">' + after.name + '</span> (+' + matchPt + ' RP)';
+      } else {
+        rkEl.innerHTML = '現在ランク: <span style="color:#fde047;">' + after.name + '</span> (+' + matchPt + ' RP / 次まであと ' + after.toNext + ' RP)';
+      }
+    }
+  };
+
+  // ホーム画面とログインボックスのランク表示を常に最新に書き換える
+  var _rpRender = renderPage;
+  renderPage = function(page, navEl) {
+    _rpRender(page, navEl);
+    var info = calcRankInfo();
+    var wins = localStorage.getItem('tb_wins') || '0';
+
+    var loginBox = document.querySelector('.login-box');
+    if (loginBox) {
+      loginBox.querySelectorAll('div').forEach(function(d) {
+        if (d.textContent.includes('ランク:')) {
+          d.textContent = 'ランク: ' + info.name + ' (' + info.rp + 'RP) / ' + wins + '勝';
+        }
+      });
+    }
+
+    document.querySelectorAll('.w-stat-item').forEach(function(item) {
+      var lbl = item.querySelector('.w-stat-label');
+      var val = item.querySelector('.w-stat-val');
+      if (lbl && val && lbl.textContent.trim() === '現在のランク') {
+        val.textContent = info.name + (info.nextName !== 'MAX' ? '（次まで ' + info.toNext + 'RP）' : '（最高位）');
+      }
+    });
+  };
+
+  renderPage('home');
+</script>
+<script>
+  // スペース/エンターで確実に3秒カウントダウンを起動する最優先イベント
+  document.addEventListener('keydown', function(e) {
+    if (typeof waitingForStart !== 'undefined' && waitingForStart && !isCountingDown) {
+      if (e.code === 'Space' || e.key === 'Enter') {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        startCountdownAndBattle();
+      }
+    }
+  }, true);
+
+  // ページ読み込み完了後にランク表示を必ず再描画
+  setTimeout(function() {
+    if (typeof renderPage === 'function') renderPage('home');
+  }, 50);
+</script>
+<script>
+  var firstKeyTime = 0, lastKeyTime = 0;
+
+  // カウントダウン中・待機中のフライング打鍵を完全にブロックし、1打目〜最終打の純粋な時間を計測
+  document.addEventListener('keydown', function(e) {
+    if (!battleActive || isCountingDown || waitingForStart || resultOpen) return;
+    if (e.key.length !== 1) return;
+    var ch = e.key.toLowerCase();
+    if (!/[a-z0-9\-]/.test(ch)) return;
+
+    var now = performance.now();
+    if (firstKeyTime === 0) firstKeyTime = now;
+    lastKeyTime = now;
+  }, true);
+
+  var _exactBegin = beginActualBattle;
+  beginActualBattle = function() {
+    firstKeyTime = 0;
+    lastKeyTime = 0;
+    _exactBegin();
+
+    // Lv.25〜30は本当に600打鍵/分クラスを出さないと勝てない本気バランスに調整
+    if (cpuLevel >= 25) {
+      clearInterval(cpuTimer);
+      var fastMs = Math.max(750, Math.round(1350 - (cpuLevel - 25) * 120));
+      var heavyDmg = cpuLevel === 30 ? 3 : 2;
+      cpuTimer = setInterval(function() {
+        if (!battleActive) return;
+        if (eBombs > 0) {
+          var def = cpuLevel >= 28 ? Math.min(eBombs, 2) : 1;
+          eBombs -= def;
+          setLog('CPU(Lv.' + cpuLevel + ')が爆弾を' + def + '段相殺！');
+        } else {
+          pBombs += heavyDmg;
+          setLog('CPU(Lv.' + cpuLevel + ')の超高速攻撃！爆弾が' + heavyDmg + '段落下！');
+        }
+        updateArenaUI();
+        checkJudge();
+      }, fastMs);
+    }
+  };
+
+  // リザルトの速度計算を「1打目〜最終打の純粋経過時間（performance.now）」に置き換え
+  var _exactResult = showResultModal;
+  showResultModal = function(isWin) {
+    var durMs = (firstKeyTime > 0 && lastKeyTime > firstKeyTime) ? (lastKeyTime - firstKeyTime) : 1000;
+    var exactMin = durMs / 60000;
+    var exactKpm = totalCorrectKeys > 1 ? Math.round((totalCorrectKeys - 1) / exactMin) : 0;
+
+    // 元の計算関数が使う matchStartTime を逆算セットして数値を完全一致させる
+    matchStartTime = Date.now() - Math.round(durMs);
+    _exactResult(isWin);
+
+    // 表示上の打鍵/分を誤差ゼロの exactKpm で上書き
+    var totalKeys = totalCorrectKeys + totalMissKeys;
+    var acc = totalKeys > 0 ? Math.round((totalCorrectKeys / totalKeys) * 100) : 100;
+    var pt = Math.round(exactKpm * (acc / 100));
+
+    var vals = document.querySelectorAll('.res-card:first-child .res-val');
+    if (vals[0]) vals[0].textContent = exactKpm + ' 打鍵/分';
+    var titleEl = document.querySelector('.res-title-badge');
+    if (titleEl) titleEl.textContent = getSpeedTitle(exactKpm);
+    var ptEl = document.querySelector('.res-pt');
+    if (ptEl) ptEl.textContent = 'ボンバーpt（速度×正確性）: ' + exactKpm + ' × ' + acc + '% = ' + pt + ' pt';
+  };
+</script>
+<script>
+  // 文字数（ひらがな長）に応じた基本爆弾数を計算
+  function calcWordBombPower(wordObj, curChain) {
+    var len = (wordObj && wordObj.hira) ? wordObj.hira.length : 4;
+    var base = len >= 7 ? 3 : (len >= 5 ? 2 : 1);
+    var mult = curChain <= 1 ? 1 : (curChain === 2 ? 1.5 : curChain);
+    return { base: base, len: len, total: Math.max(1, Math.floor(base * mult)) };
+  }
+
+  // 打ち切り時の爆弾送信処理を「文字数×連鎖」計算に差し替え
+  document.addEventListener('keydown', function(e) {
+    if (!battleActive || isCountingDown || waitingForStart || resultOpen || !curWord) return;
+    if (e.key.length !== 1) return;
+    var ch = e.key.toLowerCase();
+    var curTok = tokens[tokenIdx];
+    if (!curTok) return;
+    var cand = subTyped + ch;
+    var matched = curTok.opts.filter(o => o.startsWith(cand));
+    if (matched.length === 0) return;
+
+    // 最後のトークンが完了する直前なら文字数ベースで独自計算して上書き処理
+    var willFinishTok = (matched.includes(cand) && matched.length === 1) ||
+                          false;
+    if (willFinishTok && tokenIdx + 1 >= tokens.length) {
+      e.stopImmediatePropagation();
+      curTok.chosen = cand;
+      tokenIdx++;
+      subTyped = '';
+      renderRomaGuide();
+
+      chain++;
+      chainTime = 4500;
+      var maxC = parseInt(localStorage.getItem('tb_max_chain') || '0', 10);
+      if (chain > maxC) localStorage.setItem('tb_max_chain', chain);
+      document.getElementById('chainMeter').textContent = chain + ' 連鎖!!';
+
+      var info = calcWordBombPower(curWord, chain);
+      var atk = info.total;
+      if (pBombs > 0) {
+        var offset = Math.min(pBombs, atk);
+        pBombs -= offset;
+        atk -= offset;
+        setLog(info.len + '文字(基本' + info.base + '段)×' + chain + '連鎖！' + offset + '段相殺' + (atk > 0 ? ' ＋ 相手へ' + atk + '段送信！' : '！'));
+      } else {
+        setLog(info.len + '文字(基本' + info.base + '段)×' + chain + '連鎖！相手へ' + atk + '段の爆弾を送信！');
+      }
+
+      eBombs = Math.min(10, eBombs + atk);
+      pBombs = Math.min(10, pBombs);
+      updateArenaUI();
+      checkJudge();
+      if (battleActive) nextWord();
+    }
+  }, true);
+</script>
+<script>
+  // Lv.1〜5向けの短くて打ちやすいワードを大量追加
+  wordBank.push(
+    { jp: 'りんご', hira: 'りんご' }, { jp: 'みかん', hira: 'みかん' },
+    { jp: 'バナナ', hira: 'ばなな' }, { jp: 'いちご', hira: 'いちご' },
+    { jp: 'すいか', hira: 'すいか' }, { jp: 'たこ焼き', hira: 'たこやき' },
+    { jp: '焼きそば', hira: 'やきそば' }, { jp: 'うどん', hira: 'うどん' },
+    { jp: 'そば', hira: 'そば' }, { jp: 'パンダ', hira: 'ぱんだ' },
+    { jp: 'ペンギン', hira: 'ぺんぎん' }, { jp: 'イルカ', hira: 'いるか' },
+    { jp: 'ライオン', hira: 'らいおん' }, { jp: '太陽', hira: 'たいよう' },
+    { jp: '満月', hira: 'まんげつ' }, { jp: '青空', hira: 'あおぞら' },
+    { jp: '虹色', hira: 'にじいろ' }, { jp: '春風', hira: 'はるかぜ' },
+    { jp: '花火', hira: 'はなび' }, { jp: '雪だるま', hira: 'ゆきだるま' },
+    { jp: '時計', hira: 'とけい' }, { jp: '自転車', hira: 'じてんしゃ' },
+    { jp: '飛行機', hira: 'ひこうき' }, { jp: '公園', hira: 'こうえん' },
+    { jp: '音楽', hira: 'おんがく' }, { jp: '映画', hira: 'えいが' },
+    { jp: '読書', hira: 'どくしょ' }, { jp: '勝利', hira: 'しょうり' },
+    { jp: '挑戦', hira: 'ちょうせん' }, { jp: '友情', hira: 'ゆうじょう' }
+  );
+
+  // 解放済み最大レベル（最初はLv.1からスタート）
+  function getUnlockedLevel() {
+    var saved = parseInt(localStorage.getItem('tb_unlocked_lv') || '1', 10);
+    return Math.min(30, Math.max(1, saved));
+  }
+  cpuLevel = getUnlockedLevel();
+
+  // レベルに応じた長さのワードを優先出題する nextWord に差し替え
+  nextWord = function() {
+    var pool = wordBank;
+    if (cpuLevel <= 4) {
+      pool = wordBank.filter(w => w.hira.length <= 4);
+    } else if (cpuLevel <= 9) {
+      pool = wordBank.filter(w => w.hira.length >= 3 && w.hira.length <= 5);
+    } else if (cpuLevel <= 17) {
+      pool = wordBank.filter(w => w.hira.length >= 4 && w.hira.length <= 7);
+    } else {
+      pool = wordBank.filter(w => w.hira.length >= 5);
+    }
+    if (pool.length === 0) pool = wordBank;
+
+    curWord = pool[Math.floor(Math.random() * pool.length)];
+    tokens = buildTokens(curWord.hira);
+    tokenIdx = 0;
+    subTyped = '';
+    document.getElementById('wJp').textContent = curWord.jp;
+    renderRomaGuide();
+  };
+
+  // 勝利したら次のレベルをアンロック
+  var _unlockCheck = checkJudge;
+  checkJudge = function() {
+    var wasActive = battleActive;
+    _unlockCheck();
+    if (wasActive && eBombs >= 10) {
+      var curUnlocked = getUnlockedLevel();
+      if (cpuLevel >= curUnlocked && cpuLevel < 30) {
+        localStorage.setItem('tb_unlocked_lv', cpuLevel + 1);
+      }
+    }
+  };
+
+  // レベル選択画面を「Lv.1から順番解放＆ロック表示」に書き換え
+  var _lockRender = renderPage;
+  renderPage = function(page, navEl) {
+    _lockRender(page, navEl);
+    if (page === 'bomb') {
+      var unlocked = getUnlockedLevel();
+      if (cpuLevel > unlocked) cpuLevel = unlocked;
+      var panel = document.querySelector('.center-col .inline-panel');
+      if (!panel) return;
+      panel.innerHTML = '';
+
+      var reqKpm = Math.round(120 + (cpuLevel - 1) * (480 / 29));
+      var wordType = cpuLevel <= 4 ? '短めワード中心(3〜4文字)' : (cpuLevel <= 9 ? '標準ワード(3〜5文字)' : (cpuLevel <= 17 ? '中〜長文ワード' : '長文ワード中心(高火力)'));
+      var header = el('div', '', 'ステージ選択：Lv.' + cpuLevel + ' / 解放済 Lv.' + unlocked + '（' + wordType + ' / 目安 ' + reqKpm + ' 打鍵/分）');
+      header.style.cssText = 'font-weight:900; color:#7dd3fc; margin-bottom:6px;';
+
+      var grid = document.createElement('div');
+      grid.style.cssText = 'display:grid; grid-template-columns: repeat(10, 1fr); gap:6px;';
+      for (let lv = 1; lv <= 30; lv++) {
+        var btn = document.createElement('button');
+        var isLocked = lv > unlocked;
+        var isSel = lv === cpuLevel;
+        btn.textContent = isLocked ? '🔒' : String(lv);
+        btn.disabled = isLocked;
+        btn.style.cssText = 'padding:8px 0; font-weight:900; border:1px solid ' + (isLocked ? '#334155' : (lv >= 28 ? '#fde047' : '#38bdf8')) + '; background:' + (isLocked ? '#090d16' : (isSel ? '#38bdf8' : '#0f172a')) + '; color:' + (isLocked ? '#475569' : (isSel ? '#0f172a' : (lv >= 28 ? '#fde047' : '#fff'))) + '; cursor:' + (isLocked ? 'not-allowed' : 'pointer') + ';';
+        if (!isLocked) {
+          btn.onclick = function() { cpuLevel = lv; renderPage('bomb'); };
+        }
+        grid.appendChild(btn);
+      }
+      panel.append(header, grid);
+    }
+  };
+</script>
+<script>
+  // 50pt刻みの階級リスト（H4〜Z4まで50ptごとに昇降格）
+  var tierNames = [
+    'H4','H3','H2','H1', // 0, 50, 100, 150
+    'G4','G3','G2','G1', // 200, 250, 300, 350
+    'F4','F3','F2','F1', // 400, 450, 500, 550
+    'E4','E3','E2','E1', // 600, 650, 700, 750
+    'D4','D3','D2','D1', // 800, 850, 900, 950
+    'C4','C3','C2','C1', // 1000..
+    'B4','B3','B2','B1',
+    'A4','A3','A2','A1',
+    'S4','S3','S2','S1',
+    'Z4','Z3','Z2','Z1','Z+'
+  ];
+
+  // スピード帯(0〜600+)に合わせて1階級=50ptではなく実測pt(0〜650)を50pt刻みで割り当て
+  // 0:H4, 50:G4, 100:F4, 150:E4, 200:D4, 250:C4, 300:B4, 350:A4, 400:S4, 450:S2, 500:Z4, 550:Z2, 600:Z1, 650:Z+
+  var rankSteps50 = [
+    { min: 0,   name: 'H4' }, { min: 50,  name: 'G4' },
+    { min: 100, name: 'F4' }, { min: 150, name: 'E4' },
+    { min: 200, name: 'D4' }, { min: 250, name: 'C4' },
+    { min: 300, name: 'B4' }, { min: 350, name: 'A4' },
+    { min: 400, name: 'S4' }, { min: 450, name: 'S2' },
+    { min: 500, name: 'Z4' }, { min: 550, name: 'Z2' },
+    { min: 600, name: 'Z1' }, { min: 650, name: 'Z+' }
+  ];
+
+  function get50StepRank(pt) {
+    var idx = 0;
+    for (let i = 0; i < rankSteps50.length; i++) {
+      if (pt >= rankSteps50[i].min) idx = i;
+    }
+    var cur = rankSteps50[idx];
+    var next = rankSteps50[idx + 1] || null;
+    return {
+      idx: idx,
+      name: cur.name,
+      pt: pt,
+      toNext: next ? (next.min - pt) : 0
+    };
+  }
+
+  function getSavedSkillStats() {
+    var kpm = parseInt(localStorage.getItem('tb_skill_kpm') || '0', 10);
+    var acc = parseInt(localStorage.getItem('tb_skill_acc') || '0', 10);
+    var pt = Math.round(kpm * (acc / 100));
+    return { kpm: kpm, acc: acc, pt: pt, rank: get50StepRank(pt) };
+  }
+
+  // 過去データ比較（速度低下で減少・正確性は1%ダウンまで許容）＆50pt刻みランク判定
+  showResultModal = function(isWin) {
+    var prev = getSavedSkillStats();
+
+    // 1ミリ秒精度の今回実測値
+    var durMs = (firstKeyTime > 0 && lastKeyTime > firstKeyTime) ? (lastKeyTime - firstKeyTime) : 1000;
+    var exactMin = durMs / 60000;
+    var curKpm = totalCorrectKeys > 1 ? Math.round((totalCorrectKeys - 1) / exactMin) : 0;
+    var totalKeys = totalCorrectKeys + totalMissKeys;
+    var curAcc = totalKeys > 0 ? Math.round((totalCorrectKeys / totalKeys) * 100) : 100;
+
+    matchStartTime = Date.now() - Math.round(durMs);
+    _rpBaseResult(isWin);
+
+    // 初回プレイ時は今回の値をそのまま基準値にする
+    var newKpm = curKpm;
+    var newAcc = curAcc;
+    if (prev.kpm > 0) {
+      // スピード：前回より高ければ上昇、低ければ下落（重み付き移動平均でリアルに上下）
+      newKpm = Math.round((prev.kpm * 2 + curKpm) / 3);
+      if (curKpm > prev.kpm && newKpm === prev.kpm) newKpm++;
+      if (curKpm < prev.kpm && newKpm === prev.kpm) newKpm--;
+
+      // 正確性：1%ダウンまでなら許容して維持！2%以上下がったときだけ減少、上がれば上昇
+      if (curAcc >= prev.acc - 1 && curAcc <= prev.acc) {
+        newAcc = prev.acc; // 1%ダウンまでは許す
+      } else if (curAcc > prev.acc) {
+        newAcc = Math.min(100, Math.round((prev.acc + curAcc) / 2) + (curAcc - prev.acc >= 1 ? 1 : 0));
+        if (newAcc > curAcc) newAcc = curAcc;
+      } else {
+        // 2%以上下がった場合は減少
+        newAcc = Math.max(0, Math.round((prev.acc + curAcc) / 2));
+        if (newAcc >= prev.acc) newAcc = prev.acc - 1;
+      }
+    }
+
+    localStorage.setItem('tb_skill_kpm', newKpm);
+    localStorage.setItem('tb_skill_acc', newAcc);
+
+    var newPt = Math.round(newKpm * (newAcc / 100));
+    var afterRank = get50StepRank(newPt);
+    var diffPt = prev.kpm > 0 ? (newPt - prev.pt) : newPt;
+
+    // 左カードの数値・平均比較・pt・ランクを画像完全準拠で書き換え
+    var vals = document.querySelectorAll('.res-card:first-child .res-val');
+    if (vals[0]) vals[0].textContent = curKpm + ' 打鍵/分';
+    var titleEl = document.querySelector('.res-title-badge');
+    if (titleEl) titleEl.textContent = getSpeedTitle(curKpm);
+
+    var kpmArrow = prev.kpm === 0 ? 'NEW' : (newKpm > prev.kpm ? '↑' : (newKpm < prev.kpm ? '↓' : '→'));
+    var accArrow = prev.acc === 0 ? 'NEW' : (newAcc > prev.acc ? '↑' : (newAcc < prev.acc ? '↓' : '→（1%以内許容）'));
+    var subs = document.querySelectorAll('.res-card:first-child .res-sub');
+    if (subs[0]) {
+      subs[0].innerHTML = '平均タイプ速度: <b>' + (prev.kpm || curKpm) + '</b> <span style="color:' + (newKpm >= prev.kpm ? '#38bdf8' : '#f43f5e') + ';">' + kpmArrow + '</span> <b>' + newKpm + '</b> 打鍵/分';
+    }
+    if (subs[1]) {
+      subs[1].innerHTML = '平均正確性: <b>' + (prev.acc || curAcc) + '%</b> <span style="color:' + (newAcc >= prev.acc ? '#38bdf8' : '#f43f5e') + ';">' + accArrow + '</span> <b>' + newAcc + '%</b>';
+    }
+
+    var ptDiffStr = diffPt > 0 ? ('<span style="color:#38bdf8;">↑' + diffPt + '</span>') : (diffPt < 0 ? ('<span style="color:#f43f5e;">↓' + Math.abs(diffPt) + '</span>') : '±0');
+    var ptEl = document.querySelector('.res-pt');
+    if (ptEl) {
+      ptEl.innerHTML = 'ボンバーpt (平均速度×平均正確性)<br>' + newKpm + ' × ' + newAcc + '% = <b>' + newPt + 'pt</b> ' + ptDiffStr;
+    }
+
+    var rkEl = document.querySelector('.res-rank');
+    if (rkEl) {
+      if (prev.kpm > 0 && afterRank.idx > prev.rank.idx) {
+        rkEl.innerHTML = 'ランク昇格！ ' + prev.rank.name + ' → <span style="color:#fde047; font-size:1.85rem;">' + afterRank.name + '</span> ↑';
+      } else if (prev.kpm > 0 && afterRank.idx < prev.rank.idx) {
+        rkEl.innerHTML = '<span style="color:#f43f5e;">ランク降格… ' + prev.rank.name + ' → ' + afterRank.name + ' ↓</span>';
+      } else {
+        var nextTxt = afterRank.toNext > 0 ? ('（次の階級まであと ' + afterRank.toNext + 'pt）') : '（最高階級）';
+        rkEl.innerHTML = 'ボンバーランク <span style="color:#fde047; font-size:1.75rem;">' + afterRank.name + '</span> <span style="font-size:0.9rem; color:#94a3b8;">' + nextTxt + '</span>';
+      }
+    }
+  };
+
+  // ホーム画面とログイン枠のランク表示も「50pt刻み実力ランク」に統一
+  var _skillRender = renderPage;
+  renderPage = function(page, navEl) {
+    _skillRender(page, navEl);
+    var st = getSavedSkillStats();
+    var wins = localStorage.getItem('tb_wins') || '0';
+    var rankDisp = st.kpm > 0 ? (st.rank.name + ' (' + st.pt + 'pt)') : 'H4 (未計測)';
+
+    var loginBox = document.querySelector('.login-box');
+    if (loginBox) {
+      loginBox.querySelectorAll('div').forEach(function(d) {
+        if (d.textContent.includes('ランク:')) {
+          d.textContent = 'ランク: ' + rankDisp + ' / ' + wins + '勝';
+        }
+      });
+    }
+    document.querySelectorAll('.w-stat-item').forEach(function(item) {
+      var lbl = item.querySelector('.w-stat-label');
+      var val = item.querySelector('.w-stat-val');
+      if (lbl && val && lbl.textContent.trim() === '現在のランク') {
+        val.textContent = rankDisp;
+      }
+    });
+  };
+
+  renderPage('home');
+</script>
+<style>
+  /* 現代eスポーツ・ダークグラスUIへの全体リデザイン */
+  body { background: radial-gradient(circle at 20% 20%, #1e1b4b 0%, #090d16 55%, #030712 100%) !important; font-family: 'Segoe UI', 'Meiryo', sans-serif !important; }
+  .sidebar { width: 220px !important; background: rgba(9, 13, 24, 0.78) !important; backdrop-filter: blur(14px) !important; border-right: 1px solid rgba(56, 189, 248, 0.18) !important; padding: 24px 14px !important; }
+  .nav-header { display: none !important; }
+  .nav-item { border-radius: 10px !important; margin-bottom: 6px !important; padding: 12px 14px !important; border: 1px solid transparent !important; transition: 0.2s !important; }
+  .nav-item:hover { background: rgba(56, 189, 248, 0.1) !important; }
+  .nav-item.active { background: linear-gradient(90deg, rgba(56, 189, 248, 0.22), rgba(99, 102, 241, 0.12)) !important; border: 1px solid rgba(56, 189, 248, 0.45) !important; box-shadow: 0 0 20px rgba(56, 189, 248, 0.15) !important; }
+  .nav-num { display: none !important; }
+  .nav-jp { font-size: 0.95rem !important; font-weight: 800 !important; letter-spacing: 0.5px !important; }
+  .nav-en { font-size: 0.7rem !important; color: #64748b !important; margin-top: 2px !important; }
+  .side-status { background: rgba(15, 23, 42, 0.6) !important; border: 1px solid rgba(148, 163, 184, 0.15) !important; border-radius: 10px !important; font-size: 0.72rem !important; color: #94a3b8 !important; }
+  .mail-btn { border-radius: 10px !important; background: rgba(56, 189, 248, 0.12) !important; border: 1px solid rgba(56, 189, 248, 0.4) !important; color: #7dd3fc !important; font-weight: 800 !important; }
+
+  .main-wrap { padding: 28px 36px !important; max-width: 1240px !important; margin: 0 auto !important; }
+  .top-title { text-align: left !important; margin-bottom: 24px !important; display: flex !important; align-items: baseline !important; justify-content: space-between !important; border-bottom: 1px solid rgba(56, 189, 248, 0.2) !important; padding-bottom: 14px !important; }
+  .top-title h1 { font-size: 2rem !important; letter-spacing: 3px !important; background: linear-gradient(90deg, #ffffff, #38bdf8, #818cf8) !important; -webkit-background-clip: text !important; -webkit-text-fill-color: transparent !important; text-shadow: none !important; }
+  .top-sub { font-size: 0.85rem !important; color: #94a3b8 !important; letter-spacing: 1px !important; }
+
+  /* 上部グリッドとログインカードの洗練 */
+  .upper-grid { grid-template-columns: 1fr 290px !important; gap: 24px !important; }
+  .login-box { background: rgba(15, 23, 42, 0.72) !important; backdrop-filter: blur(12px) !important; border: 1px solid rgba(56, 189, 248, 0.28) !important; border-radius: 14px !important; padding: 20px !important; color: #f8fafc !important; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45) !important; }
+  .login-label { color: #94a3b8 !important; font-size: 0.75rem !important; letter-spacing: 1px !important; }
+  .logged-in-name { font-size: 1.35rem !important; font-weight: 900 !important; color: #38bdf8 !important; margin: 4px 0 10px !important; }
+  .login-input { background: rgba(2, 6, 23, 0.7) !important; border: 1px solid rgba(148, 163, 184, 0.3) !important; border-radius: 8px !important; color: #fff !important; }
+  .login-submit { border-radius: 8px !important; background: rgba(56, 189, 248, 0.16) !important; border: 1px solid rgba(56, 189, 248, 0.5) !important; color: #7dd3fc !important; font-weight: 800 !important; transition: 0.2s !important; }
+  .login-submit:hover { background: #38bdf8 !important; color: #0f172a !important; }
+  .login-link { color: #7dd3fc !important; }
+
+  /* メインのプレイボタン群をモダンなカードボタンに刷新 */
+  .z-btn { border-radius: 12px !important; background: rgba(15, 23, 42, 0.72) !important; backdrop-filter: blur(10px) !important; border: 1px solid rgba(56, 189, 248, 0.28) !important; padding: 18px 24px !important; font-size: 1.05rem !important; font-weight: 800 !important; letter-spacing: 0.5px !important; transition: all 0.2s ease !important; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35) !important; }
+  .z-btn:hover { transform: translateY(-2px) !important; border-color: #38bdf8 !important; background: rgba(30, 41, 59, 0.88) !important; }
+  .z-btn.primary { background: linear-gradient(135deg, #0284c7 0%, #2563eb 50%, #4f46e5 100%) !important; border: 1px solid rgba(186, 230, 253, 0.6) !important; font-size: 1.25rem !important; padding: 24px 28px !important; box-shadow: 0 10px 30px rgba(37, 99, 235, 0.45) !important; }
+  .z-btn.primary:hover { filter: brightness(1.12) !important; box-shadow: 0 14px 36px rgba(56, 189, 248, 0.6) !important; }
+
+  /* 唐突だった真っ白な下段ボックスを廃止し、統一感のあるダークガラスステータスバーに変更 */
+  .lower-white-section { background: rgba(15, 23, 42, 0.68) !important; backdrop-filter: blur(12px) !important; border: 1px solid rgba(56, 189, 248, 0.22) !important; border-radius: 16px !important; padding: 24px 28px !important; color: #e2e8f0 !important; margin-top: 24px !important; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4) !important; }
+  .white-heading { color: #38bdf8 !important; font-size: 1.05rem !important; letter-spacing: 1.5px !important; text-align: left !important; border-bottom: 1px solid rgba(56, 189, 248, 0.2) !important; padding-bottom: 10px !important; margin-bottom: 14px !important; }
+  .white-desc { color: #cbd5e1 !important; text-align: left !important; font-size: 0.92rem !important; line-height: 1.7 !important; }
+  .white-stats { gap: 16px !important; margin-top: 18px !important; }
+  .w-stat-item { background: rgba(2, 6, 23, 0.55) !important; border: 1px solid rgba(56, 189, 248, 0.22) !important; border-radius: 12px !important; padding: 16px !important; }
+  .w-stat-label { color: #94a3b8 !important; font-size: 0.78rem !important; }
+  .w-stat-val { color: #fde047 !important; font-size: 1.5rem !important; margin-top: 4px !important; }
+
+  .inline-panel { background: rgba(15, 23, 42, 0.8) !important; border: 1px solid rgba(56, 189, 248, 0.35) !important; border-radius: 12px !important; padding: 18px !important; }
+  .inline-input { border-radius: 8px !important; background: rgba(2, 6, 23, 0.8) !important; }
+  .inline-submit { border-radius: 8px !important; }
+</style>
+<style>
+  /* 寿司打スタイル：左サイドバーを廃止し、画面中央の1枚フレームに全集約 */
+  body { background: #111827 !important; display: flex !important; align-items: center !important; justify-content: center !important; min-height: 100vh !important; margin: 0 !important; }
+  .sidebar, .top-title { display: none !important; }
+  .main-wrap { width: 100% !important; max-width: 960px !important; padding: 16px !important; margin: 0 auto !important; }
+  #pageBody { background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%) !important; border: 4px solid #38bdf8 !important; border-radius: 16px !important; box-shadow: 0 20px 60px rgba(0,0,0,0.85) !important; padding: 36px 40px !important; min-height: 540px !important; display: flex !important; flex-direction: column !important; justify-content: center !important; }
+
+  .sushida-logo { text-align: center; font-size: 3.4rem; font-weight: 900; letter-spacing: 4px; color: #fff; text-shadow: 0 4px 0 #0284c7, 0 8px 24px rgba(56,189,248,0.5); margin-bottom: 6px; }
+  .sushida-sub { text-align: center; font-size: 1rem; color: #94a3b8; font-weight: 800; margin-bottom: 18px; }
+  .sushida-status-pill { margin: 0 auto 26px; display: inline-flex; gap: 18px; align-items: center; background: rgba(2, 6, 23, 0.75); border: 1px solid #38bdf8; border-radius: 999px; padding: 8px 24px; font-size: 0.95rem; font-weight: 900; color: #fde047; }
+  .sushida-menu { max-width: 380px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+  .sushida-btn { width: 100%; padding: 15px 20px; font-size: 1.2rem; font-weight: 900; border-radius: 999px; border: 3px solid #bae6fd; background: #0f172a; color: #fff; cursor: pointer; transition: 0.15s; text-align: center; box-shadow: 0 4px 0 #0284c7; }
+  .sushida-btn:hover { transform: translateY(-2px); background: #1e293b; }
+  .sushida-btn.start { background: linear-gradient(180deg, #f97316, #ea580c); border-color: #fed7aa; box-shadow: 0 5px 0 #9a3412; font-size: 1.4rem; padding: 17px 20px; }
+  .sushida-btn.start:hover { filter: brightness(1.08); }
+  .sushida-back { align-self: flex-start; margin-bottom: 16px; padding: 6px 16px; border-radius: 999px; border: 1px solid #64748b; background: #0f172a; color: #cbd5e1; font-weight: 800; cursor: pointer; }
+  .sushida-back:hover { border-color: #38bdf8; color: #fff; }
+</style>
+<script>
+  // 寿司打スタイルのシンプル中央1画面構成にレンダリングを刷新
+  var _origFullRender = renderPage;
+  renderPage = function(page, navEl) {
+    stopBattle();
+    var body = document.getElementById('pageBody');
+    body.innerHTML = '';
+
+    var st = getSavedSkillStats();
+    var wins = localStorage.getItem('tb_wins') || '0';
+    var curUser = localStorage.getItem('tb_current_user') || 'ゲスト';
+    var rankStr = st.kpm > 0 ? (st.rank.name + ' (' + st.pt + 'pt)') : 'H4';
+
+    if (page === 'home') {
+      body.appendChild(el('div', 'sushida-logo', 'TYPE BOMBARD'));
+      body.appendChild(el('div', 'sushida-sub', '打ち切って爆弾を送り込め！対戦タイピング'));
+
+      var pill = el('div', 'sushida-status-pill');
+      pill.append(
+        el('span', '', 'ID: ' + curUser),
+        el('span', '', 'ランク: ' + rankStr),
+        el('span', '', '勝利数: ' + wins + '勝')
+      );
+      body.appendChild(pill);
+
+      var menu = el('div', 'sushida-menu');
+      var bStart = el('button', 'sushida-btn start', 'スタート');
+      bStart.onclick = function() { renderPage('bomb'); };
+
+      var bPvp = el('button', 'sushida-btn', '対人対戦・招待');
+      bPvp.onclick = function() { renderPage('pvp'); };
+
+      var bRule = el('button', 'sushida-btn', '遊び方');
+      bRule.onclick = function() { renderPage('rule'); };
+
+      var bUser = el('button', 'sushida-btn', 'プレイヤー設定 / メール');
+      bUser.style.fontSize = '1rem';
+      bUser.onclick = function() { renderPage('account'); };
+
+      menu.append(bStart, bPvp, bRule, bUser);
+      body.appendChild(menu);
+      return;
+    }
+
+    // サブ画面には左上に「◀ トップへ戻る」ボタンを配置（寿司打準拠）
+    var backBtn = el('button', 'sushida-back', '◀ トップへ戻る');
+    backBtn.onclick = function() { renderPage('home'); };
+    body.appendChild(backBtn);
+
+    if (page === 'bomb') {
+      var unlocked = getUnlockedLevel();
+      if (cpuLevel > unlocked) cpuLevel = unlocked;
+
+      var title = el('div', 'sushida-logo', 'ステージ選択');
+      title.style.fontSize = '2rem';
+      body.appendChild(title);
+
+      var reqKpm = Math.round(120 + (cpuLevel - 1) * (480 / 29));
+      var wordType = cpuLevel <= 4 ? '短めワード中心' : (cpuLevel <= 9 ? '標準ワード' : (cpuLevel <= 17 ? '中〜長文ワード' : '長文ワード中心'));
+      var infoLine = el('div', 'sushida-sub', '選択中: Lv.' + cpuLevel + '（' + wordType + ' / 目安 ' + reqKpm + ' 打鍵/分）');
+      infoLine.style.color = '#fde047';
+      body.appendChild(infoLine);
+
+      var grid = document.createElement('div');
+      grid.style.cssText = 'display:grid; grid-template-columns: repeat(10, 1fr); gap:8px; max-width:680px; width:100%; margin:0 auto 24px;';
+      for (let lv = 1; lv <= 30; lv++) {
+        var btn = document.createElement('button');
+        var isLocked = lv > unlocked;
+        var isSel = lv === cpuLevel;
+        btn.textContent = isLocked ? '🔒' : String(lv);
+        btn.disabled = isLocked;
+        btn.style.cssText = 'padding:10px 0; font-weight:900; border-radius:8px; border:2px solid ' + (isLocked ? '#334155' : (lv >= 28 ? '#fde047' : '#38bdf8')) + '; background:' + (isLocked ? '#090d16' : (isSel ? '#38bdf8' : '#0f172a')) + '; color:' + (isLocked ? '#475569' : (isSel ? '#0f172a' : (lv >= 28 ? '#fde047' : '#fff'))) + '; cursor:' + (isLocked ? 'not-allowed' : 'pointer') + ';';
+        if (!isLocked) btn.onclick = function() { cpuLevel = lv; renderPage('bomb'); };
+        grid.appendChild(btn);
+      }
+      body.appendChild(grid);
+
+      var goBtn = el('button', 'sushida-btn start', 'Lv.' + cpuLevel + ' バトル開始！');
+      goBtn.style.maxWidth = '360px';
+      goBtn.style.margin = '0 auto';
+      goBtn.onclick = startBattle;
+      body.appendChild(goBtn);
+    } else if (page === 'rule') {
+      var title = el('div', 'sushida-logo', '遊び方');
+      title.style.fontSize = '2rem';
+      body.appendChild(title);
+      var box = el('div', 'inline-panel');
+      box.style.cssText = 'max-width:640px; margin:12px auto 0; line-height:1.9; font-size:1rem;';
+      box.innerHTML = '・表示される日本語をローマ字で打ち切ると、相手の陣地に<b>爆弾</b>を送り込めます。<br>' +
+        '・<b>文字数が長いワード</b>ほど多くの爆弾を送れます（4文字以下=1段 / 5〜6文字=2段 / 7文字以上=3段）。<br>' +
+        '・4.5秒以内に連続で打ち切ると<b>連鎖</b>が発生し、爆弾の数が倍増！自分に爆弾があるときは<b>相殺</b>して身を守れます。<br>' +
+        '・先に<b>10段</b>の爆弾が積み上がった方が負けとなります。';
+      body.appendChild(box);
+    } else if (page === 'pvp') {
+      var title = el('div', 'sushida-logo', '対人対戦・招待');
+      title.style.fontSize = '2rem';
+      body.appendChild(title);
+      var wrap = el('div', '');
+      wrap.style.cssText = 'max-width:520px; width:100%; margin:12px auto 0;';
+      wrap.appendChild(createInviteWidget(wrap));
+      body.appendChild(wrap);
+    } else if (page === 'account') {
+      var title = el('div', 'sushida-logo', 'プレイヤー設定 / 招待メール');
+      title.style.fontSize = '1.8rem';
+      body.appendChild(title);
+      var wrap = el('div', '');
+      wrap.style.cssText = 'max-width:480px; width:100%; margin:12px auto 0; display:flex; flex-direction:column; gap:16px;';
+      wrap.appendChild(createLoginBox());
+      var mails = JSON.parse(localStorage.getItem('tb_mails') || '[]');
+      var mBox = el('div', 'inline-panel');
+      mBox.appendChild(el('div', '', '届いている招待メール（' + mails.length + '件）'));
+      mails.forEach(function(m, idx) {
+        var row = el('div', 'inline-row');
+        row.style.cssText = 'align-items:center; justify-content:space-between; margin-top:8px;';
+        row.appendChild(el('div', '', m.from + ' からの招待'));
+        var acc = el('button', 'inline-submit', '対戦する');
+        acc.onclick = function() { mails.splice(idx, 1); localStorage.setItem('tb_mails', JSON.stringify(mails)); startBattle(); };
+        row.appendChild(acc);
+        mBox.appendChild(row);
+      });
+      wrap.appendChild(mBox);
+      body.appendChild(wrap);
+    }
+  };
+
+  renderPage('home');
+</script>
+<style>
+  /* 物足りなさを解消するビジュアル強化＆新タイトル「タイピング爆弾」 */
+  body { background: radial-gradient(circle at center, #1e293b 0%, #090d16 100%) !important; }
+  #pageBody {
+    position: relative !important;
+    overflow: hidden !important;
+    background:
+      radial-gradient(circle at 20% 30%, rgba(56, 189, 248, 0.16) 0%, transparent 45%),
+      radial-gradient(circle at 80% 70%, rgba(249, 115, 22, 0.16) 0%, transparent 45%),
+      linear-gradient(rgba(56, 189, 248, 0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(56, 189, 248, 0.06) 1px, transparent 1px),
+      linear-gradient(180deg, #0f172a 0%, #060913 100%) !important;
+    background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px, 100% 100% !important;
+    border: 4px solid #38bdf8 !important;
+    box-shadow: 0 0 50px rgba(56, 189, 248, 0.25), 0 24px 60px rgba(0, 0, 0, 0.9) !important;
+  }
+
+  .hero-stage { display: flex; align-items: center; justify-content: center; gap: 28px; margin-bottom: 10px; }
+  .bot-card { width: 92px; height: 92px; border-radius: 18px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 900; font-size: 0.78rem; letter-spacing: 1px; animation: floatBot 2.6s ease-in-out infinite; }
+  .bot-card.you { background: rgba(14, 165, 233, 0.15); border: 2px solid #38bdf8; color: #7dd3fc; box-shadow: 0 0 20px rgba(56, 189, 248, 0.3); }
+  .bot-card.cpu { background: rgba(239, 68, 68, 0.15); border: 2px solid #f87171; color: #fca5a5; box-shadow: 0 0 20px rgba(239, 68, 68, 0.3); animation-delay: 1.3s; }
+  .bot-icon { font-size: 2.4rem; line-height: 1.1; margin-bottom: 4px; }
+  @keyframes floatBot { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-7px); } }
+
+  .title-block { text-align: center; }
+  .main-jp-title { font-size: 3.3rem; font-weight: 900; letter-spacing: 6px; background: linear-gradient(180deg, #ffffff 20%, #bae6fd 65%, #38bdf8 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 4px 12px rgba(56, 189, 248, 0.45)); line-height: 1.15; }
+  .main-en-sub { font-size: 0.85rem; font-weight: 900; letter-spacing: 6px; color: #f97316; margin-top: 4px; }
+
+  .sushida-btn { position: relative; overflow: hidden; letter-spacing: 1px; }
+  .sushida-btn::after { content: ''; position: absolute; top: 0; left: -100%; width: 60%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.22), transparent); transition: 0.45s; }
+  .sushida-btn:hover::after { left: 130%; }
+</style>
+<script>
+  var _visualRender = renderPage;
+  renderPage = function(page, navEl) {
+    _visualRender(page, navEl);
+    if (page === 'home') {
+      var body = document.getElementById('pageBody');
+      var oldLogo = body.querySelector('.sushida-logo');
+      var oldSub = body.querySelector('.sushida-sub');
+      if (oldLogo) oldLogo.remove();
+      if (oldSub) oldSub.remove();
+
+      var hero = el('div', 'hero-stage');
+
+      var youBot = el('div', 'bot-card you');
+      youBot.innerHTML = '<div class="bot-icon">💣</div><div>PLAYER</div>';
+
+      var tBlock = el('div', 'title-block');
+      tBlock.append(
+        el('div', 'main-jp-title', 'タイピング爆弾'),
+        el('div', 'main-en-sub', 'TYPING BOMB BATTLE')
+      );
+
+      var cpuBot = el('div', 'bot-card cpu');
+      cpuBot.innerHTML = '<div class="bot-icon">💥</div><div>RIVAL</div>';
+
+      hero.append(youBot, tBlock, cpuBot);
+      body.insertBefore(hero, body.firstChild);
+
+      var btns = body.querySelectorAll('.sushida-btn');
+      if (btns[0]) btns[0].textContent = '🔥 スタート';
+      if (btns[1]) btns[1].textContent = '⚔️ 対人対戦・招待';
+      if (btns[2]) btns[2].textContent = '📖 遊び方';
+      if (btns[3]) btns[3].textContent = '⚙️ プレイヤー設定 / メール';
+    }
+  };
+
+  renderPage('home');
+</script>
+<style>:root{--mt-bg:#141517;--mt-sub-bg:#1d1e22;--mt-main:#e2b714;--mt-text:#d1d0c5;--mt-sub:#646669;--mt-err:#ca4754}body{background:var(--mt-bg)!important;color:var(--mt-text)!important;font-family:"Roboto Mono",Consolas,Meiryo,monospace!important;display:flex!important;align-items:center!important;justify-content:center!important;min-height:100vh!important;margin:0!important}.sidebar,.top-title{display:none!important}.main-wrap{width:100%!important;max-width:920px!important;padding:32px!important;margin:0 auto!important}#pageBody{background:transparent!important;border:none!important;box-shadow:none!important;padding:0!important;min-height:auto!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important}.mt-header{text-align:center;margin-bottom:32px}.mt-logo-sub{font-size:.85rem;color:var(--mt-sub);letter-spacing:4px;margin-bottom:6px}.mt-logo-main{font-size:2.8rem;font-weight:700;color:var(--mt-text);letter-spacing:6px}.mt-meta-bar{display:flex;gap:28px;justify-content:center;background:var(--mt-sub-bg);padding:10px 26px;border-radius:8px;font-size:.9rem;color:var(--mt-sub);margin-bottom:40px}.mt-meta-bar b{color:var(--mt-main)}.mt-menu{display:flex;flex-direction:column;gap:16px;align-items:center;width:100%;max-width:340px}.mt-action{background:transparent;border:none;color:var(--mt-sub);font-family:inherit;font-size:1.25rem;font-weight:700;cursor:pointer;padding:8px 16px;transition:.15s;letter-spacing:2px}.mt-action:hover{color:var(--mt-text);transform:translateX(4px)}.mt-action.primary{color:var(--mt-main);font-size:1.55rem;margin-bottom:8px}.mt-back{align-self:flex-start;background:transparent;border:none;color:var(--mt-sub);font-family:inherit;font-size:.95rem;cursor:pointer;margin-bottom:24px}.mt-back:hover{color:var(--mt-main)}.inline-panel{background:var(--mt-sub-bg)!important;border:none!important;border-radius:8px!important;color:var(--mt-text)!important}.inline-input{background:var(--mt-bg)!important;border:1px solid var(--mt-sub)!important;color:var(--mt-text)!important;border-radius:6px!important}.inline-submit{background:var(--mt-main)!important;color:#1e1f22!important;border:none!important;border-radius:6px!important;font-weight:700!important}body.in-battle .battle-arena{background:var(--mt-bg)!important;border:none!important}.arena-top{border-bottom:1px solid var(--mt-sub-bg)!important;color:var(--mt-sub)!important}.field-box{background:var(--mt-sub-bg)!important;border:none!important;border-radius:8px!important}.typing-core{background:transparent!important;border:none!important}.chain-meter{color:var(--mt-main)!important}.chain-bar-bg{background:var(--mt-sub-bg)!important;height:4px!important}.chain-bar-fill{background:var(--mt-main)!important}.word-jp{color:var(--mt-text)!important;font-size:2.6rem!important;letter-spacing:3px!important}.ro-done{color:var(--mt-text)!important}.ro-left{color:var(--mt-sub)!important}.battle-log{color:var(--mt-sub)!important}.bomb-block{background:var(--mt-err)!important;border:none!important;border-radius:4px!important}.result-overlay{background:rgba(44,46,49,.96)!important}.res-card,.res-card.right{background:var(--mt-bg)!important;border:none!important;border-radius:10px!important}.res-banner{border-bottom:1px solid var(--mt-sub-bg)!important;color:var(--mt-sub)!important}.res-val,.res-pt{color:var(--mt-main)!important}.res-title-badge,.exp-formula,.exp-bar-wrap{background:var(--mt-sub-bg)!important;border:none!important;color:var(--mt-main)!important}.exp-bar-fill{background:var(--mt-main)!important}.res-btn,.res-btn.primary{background:var(--mt-sub-bg)!important;border:none!important;border-radius:6px!important;color:var(--mt-text)!important}.res-btn:hover,.res-btn.primary:hover{background:var(--mt-main)!important;color:#1e1f22!important}</style><script>
+renderPage = function(page) {
+  stopBattle();
+  var body = document.getElementById('pageBody');
+  body.innerHTML = '';
+  var st = getSavedSkillStats();
+  var wins = localStorage.getItem('tb_wins') || '0';
+  var curUser = localStorage.getItem('tb_current_user') || 'guest';
+  var rankStr = st.kpm > 0 ? (st.rank.name + ' (' + st.pt + 'pt)') : 'H4';
+
+  if (page === 'home') {
+    var hdr = el('div', 'mt-header');
+    hdr.append(el('div', 'mt-logo-sub', 'typing bomb'), el('div', 'mt-logo-main', 'タイピング爆弾'));
+    var meta = el('div', 'mt-meta-bar');
+    meta.innerHTML = '<span>player: <b>' + curUser + '</b></span><span>rank: <b>' + rankStr + '</b></span><span>wins: <b>' + wins + '</b></span>';
+    var menu = el('div', 'mt-menu');
+    var b1 = el('button', 'mt-action primary', '> スタート'); b1.onclick = () => renderPage('bomb');
+    var b2 = el('button', 'mt-action', '対人対戦 / 招待'); b2.onclick = () => renderPage('pvp');
+    var b3 = el('button', 'mt-action', '遊び方'); b3.onclick = () => renderPage('rule');
+    var b4 = el('button', 'mt-action', 'プレイヤー設定'); b4.onclick = () => renderPage('account');
+    menu.append(b1, b2, b3, b4);
+    body.append(hdr, meta, menu);
+    return;
+  }
+
+  var back = el('button', 'mt-back', '← 戻る'); back.onclick = () => renderPage('home');
+  body.appendChild(back);
+
+  if (page === 'bomb') {
+    var unlocked = getUnlockedLevel();
+    if (cpuLevel > unlocked) cpuLevel = unlocked;
+    var hdr = el('div', 'mt-header'); hdr.style.marginBottom = '20px';
+    var reqKpm = Math.round(120 + (cpuLevel - 1) * (480 / 29));
+    hdr.append(el('div', 'mt-logo-sub', 'select cpu level'), el('div', 'mt-logo-main', 'Lv.' + cpuLevel));
+    var sub = el('div', 'mt-logo-sub', '目安 ' + reqKpm + ' 打鍵/分'); sub.style.cssText = 'margin-top:8px;color:#e2b714;';
+    hdr.appendChild(sub); body.appendChild(hdr);
+    var grid = document.createElement('div');
+    grid.style.cssText = 'display:grid;grid-template-columns:repeat(10,1fr);gap:8px;max-width:640px;width:100%;margin:0 auto 32px;';
+    for (let lv = 1; lv <= 30; lv++) {
+      var btn = document.createElement('button');
+      var locked = lv > unlocked;
+      btn.textContent = locked ? '·' : String(lv); btn.disabled = locked;
+      btn.style.cssText = 'padding:10px 0;font-family:inherit;font-weight:700;border-radius:6px;border:none;background:' + (lv === cpuLevel ? '#e2b714' : '#1d1e22') + ';color:' + (lv === cpuLevel ? '#1e1f22' : (locked ? '#45474a' : '#d1d0c5')) + ';cursor:' + (locked ? 'default' : 'pointer') + ';';
+      if (!locked) { btn.onmouseenter = () => { cpuLevel = lv; hdr.querySelector('.mt-logo-main').textContent = 'Lv.' + lv; sub.textContent = '目安 ' + Math.round(120 + (lv - 1) * (480 / 29)) + ' 打鍵/分'; }; btn.onclick = () => { cpuLevel = lv; startBattle(); }; }
+      grid.appendChild(btn);
+    }
+    body.append(grid);
+  } else if (page === 'rule') {
+    var box = el('div', 'inline-panel'); box.style.cssText = 'max-width:620px;width:100%;padding:24px;line-height:2;';
+    box.innerHTML = '<div style="color:#e2b714;font-weight:700;margin-bottom:8px;">// ルール</div>・ワードを打ち切ると相手に爆弾を送信（4文字以下=1 / 5〜6文字=2 / 7文字以上=3）。<br>・4.5秒以内の連続打ち切りで連鎖倍率がかかり相殺可能。先に10段で敗北。';
+    body.appendChild(box);
+  } else if (page === 'pvp') {
+    var wrap = el('div', ''); wrap.style.cssText = 'max-width:500px;width:100%;';
+    wrap.appendChild(createInviteWidget(wrap)); body.appendChild(wrap);
+  } else if (page === 'account') {
+    var wrap = el('div', ''); wrap.style.cssText = 'max-width:460px;width:100%;display:flex;flex-direction:column;gap:16px;';
+    wrap.appendChild(createLoginBox()); body.appendChild(wrap);
+  }
+};
+renderPage('home');
+</script><style>.mt-header{position:relative;padding-bottom:20px}.mt-header::after{content:"";display:block;width:48px;height:2px;background:#e2b714;margin:18px auto 0;border-radius:2px}.mt-meta-bar{border-top:1px solid #26282c;border-bottom:1px solid #26282c;background:transparent!important;border-radius:0!important;padding:12px 32px!important}.mt-menu{position:relative;padding-top:8px}.mt-menu::after{content:"";display:block;width:180px;height:1px;background:linear-gradient(90deg,transparent,#2c2e31,transparent);margin-top:18px}.live-kpm{margin-top:10px;font-size:.95rem;font-weight:700;color:#646669;letter-spacing:1px}.live-kpm b{color:#e2b714}</style><script>
+var liveKpmTimer = null;
+
+var _liveStop = stopBattle;
+stopBattle = function() {
+  clearInterval(liveKpmTimer);
+  _liveStop();
+};
+
+var _liveBegin = beginActualBattle;
+beginActualBattle = function() {
+  _liveBegin();
+  var core = document.querySelector('.typing-core');
+  var kpmEl = document.getElementById('liveKpmDisplay');
+  if (core && !kpmEl) {
+    kpmEl = document.createElement('div');
+    kpmEl.id = 'liveKpmDisplay';
+    kpmEl.className = 'live-kpm';
+    kpmEl.innerHTML = 'speed: <b>0</b> 打鍵/分';
+    core.appendChild(kpmEl);
+  }
+  clearInterval(liveKpmTimer);
+  liveKpmTimer = setInterval(function() {
+    if (!battleActive) return;
+    var el = document.getElementById('liveKpmDisplay');
+    if (!el) return;
+    if (firstKeyTime > 0 && totalCorrectKeys > 1) {
+      var durMin = Math.max(0.01, (performance.now() - firstKeyTime) / 60000);
+      var cur = Math.round((totalCorrectKeys - 1) / durMin);
+      el.innerHTML = 'speed: <b>' + cur + '</b> 打鍵/分';
+    } else {
+      el.innerHTML = 'speed: <b>0</b> 打鍵/分';
+    }
+  }, 150);
+};
+</script><style>.mt-header{position:relative;padding-bottom:20px}.mt-header::after{content:"";display:block;width:48px;height:2px;background:#e2b714;margin:18px auto 0;border-radius:2px}.mt-meta-bar{border-top:1px solid #26282c;border-bottom:1px solid #26282c;background:transparent!important;border-radius:0!important;padding:12px 32px!important}.mt-menu{position:relative;padding-top:8px}.mt-menu::after{content:"";display:block;width:180px;height:1px;background:linear-gradient(90deg,transparent,#2c2e31,transparent);margin-top:18px}.live-kpm{margin-top:10px;font-size:.95rem;font-weight:700;color:#646669;letter-spacing:1px}.live-kpm b{color:#e2b714}</style><script>
+liveKpmTimer = null;
+
+</script><style>.next-word-box{margin-top:14px;font-size:.95rem;color:#646669;letter-spacing:1px;min-height:1.4em}.next-word-box span{color:#9ca3af;font-weight:700}</style><script>
+var queuedNextWord = null;
+
+function pickWordByLevel() {
+  var pool = wordBank;
+  if (cpuLevel <= 4) {
+    pool = wordBank.filter(w => w.hira.length <= 4);
+  } else if (cpuLevel <= 9) {
+    pool = wordBank.filter(w => w.hira.length >= 3 && w.hira.length <= 5);
+  } else if (cpuLevel <= 17) {
+    pool = wordBank.filter(w => w.hira.length >= 4 && w.hira.length <= 7);
+  } else {
+    pool = wordBank.filter(w => w.hira.length >= 5);
+  }
+  if (pool.length === 0) pool = wordBank;
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+
+var _resetQueueBegin = beginActualBattle;
+beginActualBattle = function() {
+  queuedNextWord = null;
+  _resetQueueBegin();
+};
+
+nextWord = function() {
+  curWord = queuedNextWord || pickWordByLevel();
+  queuedNextWord = pickWordByLevel();
+
+  tokens = buildTokens(curWord.hira);
+  tokenIdx = 0;
+  subTyped = '';
+  document.getElementById('wJp').textContent = curWord.jp;
+  renderRomaGuide();
+
+  var core = document.querySelector('.typing-core');
+  var nextEl = document.getElementById('nextWordDisplay');
+  if (core && !nextEl) {
+    nextEl = document.createElement('div');
+    nextEl.id = 'nextWordDisplay';
+    nextEl.className = 'next-word-box';
+    var logEl = document.getElementById('bLog');
+    if (logEl) core.insertBefore(nextEl, logEl);
+    else core.appendChild(nextEl);
+  }
+  if (nextEl && queuedNextWord) {
+    nextEl.innerHTML = 'next: <span>' + queuedNextWord.jp + '</span> (' + queuedNextWord.hira + ')';
+  }
+};
+</script><style>
+  /* 中央ワードエリア：漆黒の専用フォーカスボックスでくっきり強調 */
+  .word-focus-card {
+    background: #0b0c0e !important;
+    border: 1px solid #2b2d33 !important;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.04) !important;
+    border-radius: 12px !important;
+    padding: 26px 32px !important;
+    margin: 14px 0 !important;
+    width: 100% !important;
+  }
+  .word-jp { color: #f8fafc !important; text-shadow: 0 2px 10px rgba(0,0,0,0.6) !important; }
+  .ro-done { color: #e2b714 !important; }
+  .ro-left { color: #71747a !important; }
+
+  /* 左右の爆弾フィールド：10段目盛り付きチャンバー＆導火線付き爆弾デザイン */
+  .field-box {
+    background: #0e0f12 !important;
+    border: 1px solid #26282e !important;
+    border-radius: 12px !important;
+    padding: 14px !important;
+    box-shadow: inset 0 4px 16px rgba(0, 0, 0, 0.6) !important;
+  }
+  .field-head { color: #9ca3af !important; font-size: 0.85rem !important; letter-spacing: 1px !important; }
+  .bomb-stack {
+    background: repeating-linear-gradient(
+      to top,
+      rgba(255, 255, 255, 0.02) 0px,
+      rgba(255, 255, 255, 0.02) 26px,
+      rgba(255, 255, 255, 0.07) 27px,
+      rgba(255, 255, 255, 0.07) 28px
+    ) !important;
+    border-radius: 8px !important;
+    padding: 6px !important;
+    gap: 5px !important;
+  }
+  .bomb-block {
+    height: 22px !important;
+    border-radius: 999px !important;
+    background: linear-gradient(90deg, #b91c1c 0%, #ef4444 50%, #f97316 100%) !important;
+    border: 1px solid rgba(254, 202, 202, 0.35) !important;
+    box-shadow: 0 2px 8px rgba(239, 68, 68, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.3) !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    padding: 0 12px !important;
+    font-size: 0.72rem !important;
+    font-weight: 800 !important;
+    color: #fff !important;
+    letter-spacing: 1px !important;
+    animation: bombPop 0.18s ease-out !important;
+  }
+  .bomb-block::before { content: "●"; color: #fde047; font-size: 0.65rem; text-shadow: 0 0 6px #fde047; }
+  .bomb-block::after { content: "BOMB"; opacity: 0.85; font-size: 0.65rem; }
+  .field-box.danger { border-color: #ef4444 !important; box-shadow: 0 0 24px rgba(239, 68, 68, 0.35), inset 0 0 16px rgba(239, 68, 68, 0.2) !important; }
+  @keyframes bombPop { from { transform: scale(0.85); opacity: 0.4; } to { transform: scale(1); opacity: 1; } }
+</style><script>
+// バトル画面生成時にワード表示部分を漆黒のフォーカスボックスで囲む
+var _boxStartBattle = startBattle;
+startBattle = function() {
+  _boxStartBattle();
+  var core = document.querySelector('.typing-core');
+  var wJp = document.getElementById('wJp');
+  var wRo = document.querySelector('.word-ro');
+  if (core && wJp && wRo && !document.getElementById('wordFocusCard')) {
+    var card = document.createElement('div');
+    card.id = 'wordFocusCard';
+    card.className = 'word-focus-card';
+    core.insertBefore(card, wJp);
+    card.append(wJp, wRo);
+  }
+};
+
+// 次のワード表示も漆黒フォーカスボックス内に配置し、爆弾7段以上で危険発光させる
+var _boxNextWord = nextWord;
+nextWord = function() {
+  _boxNextWord();
+  var card = document.getElementById('wordFocusCard');
+  var nextEl = document.getElementById('nextWordDisplay');
+  if (card && nextEl && nextEl.parentElement !== card) {
+    card.appendChild(nextEl);
+  }
+};
+
+var _boxUpdateUI = updateArenaUI;
+updateArenaUI = function() {
+  _boxUpdateUI();
+  var pBox = document.querySelector('.field-box.player');
+  var eBox = document.querySelector('.field-box.enemy');
+  if (pBox) pBox.classList.toggle('danger', pBombs >= 7);
+  if (eBox) eBox.classList.toggle('danger', eBombs >= 7);
+};
+</script><style>
+  /* 中央ワードエリア：漆黒の専用フォーカスボックスでくっきり強調 */
+  .word-focus-card {
+    background: #0b0c0e !important;
+    border: 1px solid #2b2d33 !important;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.04) !important;
+    border-radius: 12px !important;
+    padding: 26px 32px !important;
+    margin: 14px 0 !important;
+    width: 100% !important;
+  }
+  .word-jp { color: #f8fafc !important; text-shadow: 0 2px 10px rgba(0,0,0,0.6) !important; }
+  .ro-done { color: #e2b714 !important; }
+  .ro-left { color: #71747a !important; }
+
+  /* 左右の爆弾フィールド：10段目盛り付きチャンバー＆導火線付き爆弾デザイン */
+  .field-box {
+    background: #0e0f12 !important;
+    border: 1px solid #26282e !important;
+    border-radius: 12px !important;
+    padding: 14px !important;
+    box-shadow: inset 0 4px 16px rgba(0, 0, 0, 0.6) !important;
+  }
+  .field-head { color: #9ca3af !important; font-size: 0.85rem !important; letter-spacing: 1px !important; }
+  .bomb-stack {
+    background: repeating-linear-gradient(
+      to top,
+      rgba(255, 255, 255, 0.02) 0px,
+      rgba(255, 255, 255, 0.02) 26px,
+      rgba(255, 255, 255, 0.07) 27px,
+      rgba(255, 255, 255, 0.07) 28px
+    ) !important;
+    border-radius: 8px !important;
+    padding: 6px !important;
+    gap: 5px !important;
+  }
+  .bomb-block {
+    height: 22px !important;
+    border-radius: 999px !important;
+    background: linear-gradient(90deg, #b91c1c 0%, #ef4444 50%, #f97316 100%) !important;
+    border: 1px solid rgba(254, 202, 202, 0.35) !important;
+    box-shadow: 0 2px 8px rgba(239, 68, 68, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.3) !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    padding: 0 12px !important;
+    font-size: 0.72rem !important;
+    font-weight: 800 !important;
+    color: #fff !important;
+    letter-spacing: 1px !important;
+    animation: bombPop 0.18s ease-out !important;
+  }
+  .bomb-block::before { content: "●"; color: #fde047; font-size: 0.65rem; text-shadow: 0 0 6px #fde047; }
+  .bomb-block::after { content: "BOMB"; opacity: 0.85; font-size: 0.65rem; }
+  .field-box.danger { border-color: #ef4444 !important; box-shadow: 0 0 24px rgba(239, 68, 68, 0.35), inset 0 0 16px rgba(239, 68, 68, 0.2) !important; }
+  @keyframes bombPop { from { transform: scale(0.85); opacity: 0.4; } to { transform: scale(1); opacity: 1; } }
+</style><script>
+var _fixAccountRender = renderPage;
+renderPage = function(page) {
+  _fixAccountRender(page);
+  if (page === 'account') {
+    var st = getSavedSkillStats();
+    var wins = localStorage.getItem('tb_wins') || '0';
+    var rankStr = st.kpm > 0 ? (st.rank.name + ' (' + st.pt + 'pt)') : 'H4';
+    var box = document.querySelector('.login-box');
+    if (box) {
+      box.style.cssText = 'background:#1d1e22;border:none;border-radius:10px;padding:24px;color:#d1d0c5;';
+      box.querySelectorAll('div').forEach(function(d) {
+        if (d.textContent.includes('ランク:')) {
+          d.textContent = 'ランク: ' + rankStr + ' / 勝利数: ' + wins + '勝';
+        }
+      });
+    }
+  }
+};
+</script><style>
+  /* タイピングコロシアム風の白＆漆黒アクセントラインをホーム画面に配置 */
+  .mt-header {
+    width: 100%; max-width: 560px;
+    border-top: 1px solid #090a0b;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.22);
+    padding: 22px 0 24px !important;
+    margin-bottom: 24px !important;
+  }
+  .mt-header::after {
+    width: 72px !important; height: 2px !important;
+    background: linear-gradient(90deg, #ffffff 0%, #e2b714 50%, #ffffff 100%) !important;
+  }
+  .mt-meta-bar {
+    background: #0b0c0e !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.14) !important;
+    border-bottom: 1px solid #000000 !important;
+    border-radius: 4px !important;
+    margin-bottom: 32px !important;
+  }
+  .mt-menu {
+    background: #0d0e11;
+    border-top: 2px solid rgba(255, 255, 255, 0.25);
+    border-bottom: 2px solid #050506;
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.55);
+    padding: 24px 32px !important;
+    border-radius: 4px;
+    max-width: 400px !important;
+  }
+  .mt-action {
+    width: 100%;
+    border-bottom: 1px solid #1b1d21 !important;
+    padding: 11px 8px !important;
+  }
+  .mt-action:last-child { border-bottom: none !important; }
+  .mt-action.primary {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2) !important;
+    padding-bottom: 14px !important;
+  }
+</style><script>
+// 落ちた場合は「(過去平均 - 今回値) ÷ 2 の切り上げ」だけ下がる優しいランク計算に上書き
+showResultModal = function(isWin) {
+  var prev = getSavedSkillStats();
+
+  var durMs = (firstKeyTime > 0 && lastKeyTime > firstKeyTime) ? (lastKeyTime - firstKeyTime) : 1000;
+  var exactMin = durMs / 60000;
+  var curKpm = totalCorrectKeys > 1 ? Math.round((totalCorrectKeys - 1) / exactMin) : 0;
+  var totalKeys = totalCorrectKeys + totalMissKeys;
+  var curAcc = totalKeys > 0 ? Math.round((totalCorrectKeys / totalKeys) * 100) : 100;
+
+  matchStartTime = Date.now() - Math.round(durMs);
+  _rpBaseResult(isWin);
+
+  var newKpm = curKpm;
+  var newAcc = curAcc;
+  if (prev.kpm > 0) {
+    // スピード：上がれば上昇、下がった場合は「差 ÷ 2（切り上げ）」だけ減少
+    if (curKpm >= prev.kpm) {
+      newKpm = Math.round((prev.kpm * 2 + curKpm) / 3);
+      if (curKpm > prev.kpm && newKpm === prev.kpm) newKpm++;
+    } else {
+      var dropKpm = Math.ceil((prev.kpm - curKpm) / 2);
+      newKpm = Math.max(0, prev.kpm - dropKpm);
+    }
+
+    // 正確性：1%ダウンまで許容、2%以上下がった場合は「差 ÷ 2（切り上げ）」だけ減少
+    if (curAcc >= prev.acc - 1 && curAcc <= prev.acc) {
+      newAcc = prev.acc;
+    } else if (curAcc > prev.acc) {
+      newAcc = Math.min(100, Math.round((prev.acc + curAcc) / 2) + 1);
+      if (newAcc > curAcc) newAcc = curAcc;
+    } else {
+      var dropAcc = Math.ceil((prev.acc - curAcc) / 2);
+      newAcc = Math.max(0, prev.acc - dropAcc);
+    }
+  }
+
+  localStorage.setItem('tb_skill_kpm', newKpm);
+  localStorage.setItem('tb_skill_acc', newAcc);
+
+  var newPt = Math.round(newKpm * (newAcc / 100));
+  var afterRank = get50StepRank(newPt);
+  var diffPt = prev.kpm > 0 ? (newPt - prev.pt) : newPt;
+
+  var vals = document.querySelectorAll('.res-card:first-child .res-val');
+  if (vals[0]) vals[0].textContent = curKpm + ' 打鍵/分';
+  var titleEl = document.querySelector('.res-title-badge');
+  if (titleEl) titleEl.textContent = getSpeedTitle(curKpm);
+
+  var kpmArrow = prev.kpm === 0 ? 'NEW' : (newKpm > prev.kpm ? '↑' : (newKpm < prev.kpm ? '↓' : '→'));
+  var accArrow = prev.acc === 0 ? 'NEW' : (newAcc > prev.acc ? '↑' : (newAcc < prev.acc ? '↓' : '→（1%以内許容）'));
+  var subs = document.querySelectorAll('.res-card:first-child .res-sub');
+  if (subs[0]) {
+    subs[0].innerHTML = '平均タイプ速度: <b>' + (prev.kpm || curKpm) + '</b> <span style="color:' + (newKpm >= prev.kpm ? '#e2b714' : '#ca4754') + ';">' + kpmArrow + '</span> <b>' + newKpm + '</b> 打鍵/分';
+  }
+  if (subs[1]) {
+    subs[1].innerHTML = '平均正確性: <b>' + (prev.acc || curAcc) + '%</b> <span style="color:' + (newAcc >= prev.acc ? '#e2b714' : '#ca4754') + ';">' + accArrow + '</span> <b>' + newAcc + '%</b>';
+  }
+
+  var ptDiffStr = diffPt > 0 ? ('<span style="color:#e2b714;">↑' + diffPt + '</span>') : (diffPt < 0 ? ('<span style="color:#ca4754;">↓' + Math.abs(diffPt) + '</span>') : '±0');
+  var ptEl = document.querySelector('.res-pt');
+  if (ptEl) {
+    ptEl.innerHTML = 'ボンバーpt (平均速度×平均正確性)<br>' + newKpm + ' × ' + newAcc + '% = <b>' + newPt + 'pt</b> ' + ptDiffStr;
+  }
+
+  var rkEl = document.querySelector('.res-rank');
+  if (rkEl) {
+    if (prev.kpm > 0 && afterRank.idx > prev.rank.idx) {
+      rkEl.innerHTML = 'ランク昇格！ ' + prev.rank.name + ' → <span style="color:#e2b714; font-size:1.85rem;">' + afterRank.name + '</span> ↑';
+    } else if (prev.kpm > 0 && afterRank.idx < prev.rank.idx) {
+      rkEl.innerHTML = '<span style="color:#ca4754;">ランク降格… ' + prev.rank.name + ' → ' + afterRank.name + ' ↓</span>';
+    } else {
+      var nextTxt = afterRank.toNext > 0 ? ('（次の階級まであと ' + afterRank.toNext + 'pt）') : '（最高階級）';
+      rkEl.innerHTML = 'ボンバーランク <span style="color:#e2b714; font-size:1.75rem;">' + afterRank.name + '</span> <span style="font-size:0.9rem; color:#646669;">' + nextTxt + '</span>';
+    }
+  }
+};
+</script><script>
+(function() {
+  if (document.getElementById('monoBgCanvas')) return;
+  var cvs = document.createElement('canvas');
+  cvs.id = 'monoBgCanvas';
+  cvs.style.cssText = 'position:fixed;top:0;left:0;width:100vw;height:100vh;pointer-events:none;z-index:0;';
+  document.body.insertBefore(cvs, document.body.firstChild);
+
+  var mainWrap = document.querySelector('.main-wrap');
+  if (mainWrap) { mainWrap.style.position = 'relative'; mainWrap.style.zIndex = '2'; }
+
+  var ctx = cvs.getContext('2d');
+  var w = 0, h = 0;
+  function resize() {
+    w = cvs.width = window.innerWidth;
+    h = cvs.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  // タイピンガーZ風の斜めに流れるモノトーン（白・黒・グレー）スピードライン
+  var lines = [];
+  for (let i = 0; i < 34; i++) {
+    lines.push({
+      x: Math.random() * 2000 - 400,
+      y: Math.random() * 1200,
+      len: 120 + Math.random() * 280,
+      speed: 2.2 + Math.random() * 4.5,
+      width: Math.random() > 0.7 ? 2 : 1,
+      isDark: Math.random() > 0.75,
+      alpha: 0.05 + Math.random() * 0.13
+    });
+  }
+
+  function animate() {
+    ctx.clearRect(0, 0, w, h);
+    var mult = document.body.classList.contains('in-battle') ? 1.8 : 1.0;
+    var angle = -0.42; // 右上がり斜め角度
+    var cos = Math.cos(angle), sin = Math.sin(angle);
+
+    for (let i = 0; i < lines.length; i++) {
+      var l = lines[i];
+      l.x += cos * l.speed * mult;
+      l.y += sin * l.speed * mult;
+
+      if (l.x > w + 300 || l.y < -300) {
+        if (Math.random() > 0.5) {
+          l.x = -200 - Math.random() * 200;
+          l.y = Math.random() * (h + 400);
+        } else {
+          l.x = Math.random() * w - 200;
+          l.y = h + 150 + Math.random() * 150;
+        }
+      }
+
+      var x2 = l.x + cos * l.len;
+      var y2 = l.y + sin * l.len;
+      var grad = ctx.createLinearGradient(l.x, l.y, x2, y2);
+      var rgb = l.isDark ? '0,0,0' : '255,255,255';
+      var a = l.isDark ? Math.min(0.45, l.alpha * 2.5) : l.alpha;
+
+      grad.addColorStop(0, 'rgba(' + rgb + ',0)');
+      grad.addColorStop(0.5, 'rgba(' + rgb + ',' + a + ')');
+      grad.addColorStop(1, 'rgba(' + rgb + ',0)');
+
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = l.width;
+      ctx.beginPath();
+      ctx.moveTo(l.x, l.y);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+    }
+    requestAnimationFrame(animate);
+  }
+  animate();
+})();
+</script><script>
+// Web Audio API による遅延ゼロのメカニカル打鍵音・連鎖SE・カウントダウン音
+var SoundFX = (function() {
+  var ctx = null;
+  var muted = localStorage.getItem('tb_muted') === '1';
+
+  function getCtx() {
+    if (!ctx) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) ctx = new AC();
+    }
+    if (ctx && ctx.state === 'suspended') ctx.resume();
+    return ctx;
+  }
+
+  function playTone(freq, type, dur, vol, slideTo) {
+    if (muted) return;
+    var c = getCtx();
+    if (!c) return;
+    var now = c.currentTime;
+    var osc = c.createOscillator();
+    var gain = c.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + dur);
+    gain.gain.setValueAtTime(vol, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+    osc.connect(gain);
+    gain.connect(c.destination);
+    osc.start(now);
+    osc.stop(now + dur);
+  }
+
+  return {
+    isMuted: () => muted,
+    toggle: () => { muted = !muted; localStorage.setItem('tb_muted', muted ? '1' : '0'); return muted; },
+    // Monkeytype風の落ち着いたメカニカル打鍵音（「コトッ」）
+    type: () => {
+      if (muted) return;
+      var jitter = (Math.random() - 0.5) * 40;
+      playTone(320 + jitter, 'triangle', 0.045, 0.22, 95);
+      playTone(1100 + jitter, 'sine', 0.02, 0.06, 300);
+    },
+    // ミス音（低い「ボッ」）
+    miss: () => {
+      playTone(130, 'sawtooth', 0.09, 0.14, 70);
+    },
+    // 打ち切り＆連鎖音（連鎖数に応じて音階上昇）
+    chain: (ch) => {
+      var notes = [523.25, 659.25, 783.99, 1046.5, 1174.66, 1318.5, 1567.98];
+      var f = notes[Math.min(notes.length - 1, Math.max(0, ch - 1))];
+      playTone(f, 'triangle', 0.16, 0.2, f * 1.03);
+    },
+    // カウントダウン音
+    tick: (isGo) => {
+      playTone(isGo ? 880 : 440, 'sine', isGo ? 0.25 : 0.1, 0.16);
+    },
+    // 勝敗ジングル
+    win: () => {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => setTimeout(() => playTone(f, 'triangle', 0.22, 0.2), i * 85));
+    },
+    lose: () => {
+      [330, 293.66, 261.63, 220].forEach((f, i) => setTimeout(() => playTone(f, 'sawtooth', 0.24, 0.14), i * 110));
+    }
+  };
+})();
+
+// バトル中の打鍵・ミス・打ち切り時に自動再生
+document.addEventListener('keydown', function(e) {
+  if (!battleActive || isCountingDown || waitingForStart || resultOpen || !curWord) return;
+  if (e.key.length !== 1) return;
+  var ch = e.key.toLowerCase();
+  var curTok = tokens[tokenIdx];
+  if (!curTok) return;
+  var cand = subTyped + ch;
+  var matched = curTok.opts.filter(o => o.startsWith(cand));
+  if (matched.length === 0) {
+    SoundFX.miss();
+    return;
+  }
+  SoundFX.type();
+  var willFinishTok = (matched.includes(cand) && matched.length === 1) ||
+                        false;
+  if (willFinishTok && tokenIdx + 1 >= tokens.length) {
+    SoundFX.chain(chain + 1);
+  }
+}, true);
+
+// カウントダウン音と勝敗ジングルを連動
+var _sndBegin = beginActualBattle;
+beginActualBattle = function() {
+  SoundFX.tick(true);
+  _sndBegin();
+};
+
+var _sndJudge = checkJudge;
+checkJudge = function() {
+  var wasActive = battleActive;
+  _sndJudge();
+  if (wasActive && !battleActive) {
+    if (eBombs >= 10) SoundFX.win();
+    else if (pBombs >= 10) SoundFX.lose();
+  }
+};
+
+// ホーム画面に「sound: ON / OFF」切り替えボタンを追加
+var _sndRender = renderPage;
+renderPage = function(page) {
+  _sndRender(page);
+  if (page === 'home') {
+    var meta = document.querySelector('.mt-meta-bar');
+    if (meta && !document.getElementById('soundToggleBtn')) {
+      var btn = document.createElement('span');
+      btn.id = 'soundToggleBtn';
+      btn.style.cssText = 'cursor:pointer; user-select:none;';
+      var updateLbl = () => { btn.innerHTML = 'sound: <b>' + (SoundFX.isMuted() ? 'OFF' : 'ON') + '</b>'; };
+      updateLbl();
+      btn.onclick = () => { SoundFX.toggle(); updateLbl(); if (!SoundFX.isMuted()) SoundFX.type(); };
+      meta.appendChild(btn);
+    }
+  }
+};
+
+renderPage('home');
+</script><style>
+  .ro-miss { color: #ef4444 !important; text-decoration: underline; text-shadow: 0 0 12px rgba(239, 68, 68, 0.8); }
+  @keyframes shakeMiss { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+  .shake-miss { animation: shakeMiss 0.16s ease-in-out; }
+</style><script>
+var isCurrentCharMissed = false;
+
+// ミスした文字を赤く強調表示するガイド描画
+var _missRenderGuide = renderRomaGuide;
+renderRomaGuide = function() {
+  _missRenderGuide();
+  var leftEl = document.querySelector('.word-ro .ro-left');
+  if (leftEl && isCurrentCharMissed && leftEl.textContent.length > 0) {
+    var txt = leftEl.textContent;
+    leftEl.innerHTML = '<span class="ro-miss">' + txt[0] + '</span>' + txt.slice(1);
+  }
+};
+
+// 打鍵判定時にミスなら赤表示＆シェイク、正解なら赤解除
+document.addEventListener('keydown', function(e) {
+  if (!battleActive || isCountingDown || waitingForStart || resultOpen || !curWord) return;
+  if (e.key.length !== 1) return;
+  var ch = e.key.toLowerCase();
+  var curTok = tokens[tokenIdx];
+  if (!curTok) return;
+  var cand = subTyped + ch;
+  var matched = curTok.opts.filter(o => o.startsWith(cand));
+  if (matched.length === 0) {
+    isCurrentCharMissed = true;
+    renderRomaGuide();
+    var roBox = document.querySelector('.word-ro');
+    if (roBox) {
+      roBox.classList.remove('shake-miss');
+      void roBox.offsetWidth;
+      roBox.classList.add('shake-miss');
+    }
+  } else {
+    isCurrentCharMissed = false;
+  }
+}, true);
+
+// 1試合ごとの変動幅を抑えた「直近10戦移動平均（9:1）＋下落半分緩和」ランク計算
+showResultModal = function(isWin) {
+  var prev = getSavedSkillStats();
+
+  var durMs = (firstKeyTime > 0 && lastKeyTime > firstKeyTime) ? (lastKeyTime - firstKeyTime) : 1000;
+  var exactMin = durMs / 60000;
+  var curKpm = totalCorrectKeys > 1 ? Math.round((totalCorrectKeys - 1) / exactMin) : 0;
+  var totalKeys = totalCorrectKeys + totalMissKeys;
+  var curAcc = totalKeys > 0 ? Math.round((totalCorrectKeys / totalKeys) * 100) : 100;
+
+  matchStartTime = Date.now() - Math.round(durMs);
+  _rpBaseResult(isWin);
+
+  var newKpm = curKpm;
+  var newAcc = curAcc;
+  if (prev.kpm > 0) {
+    // スピード：過去9：今回1の移動平均（上昇時は+1〜数ptずつ着実に成長、下落時はさらに半分に緩和）
+    if (curKpm >= prev.kpm) {
+      var gain = Math.max(1, Math.round((curKpm - prev.kpm) * 0.15));
+      newKpm = prev.kpm + gain;
+    } else {
+      var rawDrop = (prev.kpm - curKpm) * 0.12;
+      var drop = Math.ceil(rawDrop / 2); // 差の半分（切り上げ）で緩やかに減少
+      newKpm = Math.max(0, prev.kpm - drop);
+    }
+
+    // 正確性：1%ダウンまで許容、2%以上下がった場合も緩やかに減少
+    if (curAcc >= prev.acc - 1 && curAcc <= prev.acc) {
+      newAcc = prev.acc;
+    } else if (curAcc > prev.acc) {
+      newAcc = Math.min(100, prev.acc + Math.max(1, Math.round((curAcc - prev.acc) * 0.25)));
+    } else {
+      var rawAccDrop = (prev.acc - curAcc) * 0.2;
+      var dropAcc = Math.ceil(rawAccDrop / 2);
+      newAcc = Math.max(0, prev.acc - dropAcc);
+    }
+  }
+
+  localStorage.setItem('tb_skill_kpm', newKpm);
+  localStorage.setItem('tb_skill_acc', newAcc);
+
+  var newPt = Math.round(newKpm * (newAcc / 100));
+  var afterRank = get50StepRank(newPt);
+  var diffPt = prev.kpm > 0 ? (newPt - prev.pt) : newPt;
+
+  var vals = document.querySelectorAll('.res-card:first-child .res-val');
+  if (vals[0]) vals[0].textContent = curKpm + ' 打鍵/分';
+  var titleEl = document.querySelector('.res-title-badge');
+  if (titleEl) titleEl.textContent = getSpeedTitle(curKpm);
+
+  var kpmArrow = prev.kpm === 0 ? 'NEW' : (newKpm > prev.kpm ? '↑' : (newKpm < prev.kpm ? '↓' : '→'));
+  var accArrow = prev.acc === 0 ? 'NEW' : (newAcc > prev.acc ? '↑' : (newAcc < prev.acc ? '↓' : '→（1%以内許容）'));
+  var subs = document.querySelectorAll('.res-card:first-child .res-sub');
+  if (subs[0]) {
+    subs[0].innerHTML = '平均タイプ速度: <b>' + (prev.kpm || curKpm) + '</b> <span style="color:' + (newKpm >= prev.kpm ? '#e2b714' : '#ca4754') + ';">' + kpmArrow + '</span> <b>' + newKpm + '</b> 打鍵/分';
+  }
+  if (subs[1]) {
+    subs[1].innerHTML = '平均正確性: <b>' + (prev.acc || curAcc) + '%</b> <span style="color:' + (newAcc >= prev.acc ? '#e2b714' : '#ca4754') + ';">' + accArrow + '</span> <b>' + newAcc + '%</b>';
+  }
+
+  var ptDiffStr = diffPt > 0 ? ('<span style="color:#e2b714;">↑' + diffPt + '</span>') : (diffPt < 0 ? ('<span style="color:#ca4754;">↓' + Math.abs(diffPt) + '</span>') : '±0');
+  var ptEl = document.querySelector('.res-pt');
+  if (ptEl) {
+    ptEl.innerHTML = 'ボンバーpt (平均速度×平均正確性)<br>' + newKpm + ' × ' + newAcc + '% = <b>' + newPt + 'pt</b> ' + ptDiffStr;
+  }
+
+  var rkEl = document.querySelector('.res-rank');
+  if (rkEl) {
+    if (prev.kpm > 0 && afterRank.idx > prev.rank.idx) {
+      rkEl.innerHTML = 'ランク昇格！ ' + prev.rank.name + ' → <span style="color:#e2b714; font-size:1.85rem;">' + afterRank.name + '</span> ↑';
+    } else if (prev.kpm > 0 && afterRank.idx < prev.rank.idx) {
+      rkEl.innerHTML = '<span style="color:#ca4754;">ランク降格… ' + prev.rank.name + ' → ' + afterRank.name + ' ↓</span>';
+    } else {
+      var nextTxt = afterRank.toNext > 0 ? ('（次の階級まであと ' + afterRank.toNext + 'pt）') : '（最高階級）';
+      rkEl.innerHTML = 'ボンバーランク <span style="color:#e2b714; font-size:1.75rem;">' + afterRank.name + '</span> <span style="font-size:0.9rem; color:#646669;">' + nextTxt + '</span>';
+    }
+  }
+};
+</script><script>
+// 日本語ローマ字ルール完全準拠の「ん (n / nn)」トークン生成＆柔軟入力判定
+var _origBuildTokens = buildTokens;
+buildTokens = function(hira) {
+  var toks = _origBuildTokens(hira);
+  for (let i = 0; i < toks.length; i++) {
+    if (toks[i].kana === 'ん') {
+      var nextTok = toks[i + 1];
+      if (!nextTok) {
+        // 語末の「ん」：n 1打でも nn 2打でもOK
+        toks[i].opts = ['n', 'nn', 'xn'];
+      } else {
+        // 次の文字の候補が a, i, u, e, o, n, y で始まる場合は「nn / xn」必須
+        var needsDouble = nextTok.opts.some(o => /^[aiueony]/.test(o));
+        toks[i].opts = needsDouble ? ['nn', 'xn'] : ['n', 'nn', 'xn'];
+      }
+    }
+  }
+  return toks;
+};
+
+// 「n」1回で次の子音に移れるときの先読みブリッジ＆語末「nn」余剰n吸収
+var ignoreTrailingNUntil = 0;
+document.addEventListener('keydown', function(e) {
+  if (!battleActive || isCountingDown || waitingForStart || resultOpen || !curWord) return;
+  if (e.key.length !== 1) return;
+  var ch = e.key.toLowerCase();
+
+  // 語末「ん」を n 1打でクリアした直後(120ms以内)に2打目の n を押した癖をミスにせず吸収
+  if (ch === 'n' && performance.now() < ignoreTrailingNUntil && subTyped === '') {
+    var curTok = tokens[tokenIdx];
+    if (curTok && !curTok.opts.some(o => o.startsWith('n'))) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      ignoreTrailingNUntil = 0;
+      return;
+    }
+  }
+
+  var curTok = tokens[tokenIdx];
+  if (!curTok || curTok.kana !== 'ん') return;
+
+  // subTyped === 'n' の状態で次の文字を打った場合：
+  // 1) 'n' を押したなら 'nn' として「ん」を確定！
+  // 2) 'n' 以外で、かつ「n 1打OKな文字」の次トークン頭文字なら、「ん」をnで確定して次トークンへ即移行！
+  if (subTyped === 'n' && curTok.opts.includes('n')) {
+    if (ch === 'n') {
+      // 'nn' で確定（既存の処理にそのまま通す）
+      return;
+    }
+    var nextTok = tokens[tokenIdx + 1];
+    if (nextTok && nextTok.opts.some(o => o.startsWith(ch))) {
+      // 「ん」を 'n' 1文字で確定させて次トークンへ進め、そのまま今回のキー ch を次トークンに流す
+      subTyped = '';
+      tokenIdx++;
+      isCurrentCharMissed = false;
+      renderRomaGuide();
+    }
+  }
+
+  // 語末の「ん」を 'n' 1打で打ち切る瞬間に2打目防止フラグをセット
+  if (subTyped === '' && ch === 'n' && curTok.opts.includes('n') && tokenIdx + 1 >= tokens.length) {
+    ignoreTrailingNUntil = performance.now() + 140;
+  }
+}, true);
+</script><style>
+  .ko-banner {
+    position: fixed; inset: 0; z-index: 9999;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: rgba(14, 15, 18, 0.72); backdrop-filter: blur(4px);
+    pointer-events: none;
+    animation: koFadeIn 0.22s ease-out;
+  }
+  .ko-main {
+    font-size: 5rem; font-weight: 900; letter-spacing: 8px;
+    animation: koPop 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .ko-main.win {
+    color: #e2b714;
+    text-shadow: 0 0 36px rgba(226, 183, 20, 0.75), 0 6px 0 #78350f;
+  }
+  .ko-main.lose {
+    color: #ef4444;
+    text-shadow: 0 0 36px rgba(239, 68, 68, 0.7), 0 6px 0 #7f1d1d;
+  }
+  .ko-sub {
+    margin-top: 12px; font-size: 1.05rem; font-weight: 700;
+    letter-spacing: 5px; color: #d1d0c5;
+  }
+  @keyframes koFadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes koPop { from { transform: scale(1.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+</style><script>
+var _koShowResult = showResultModal;
+showResultModal = function(isWin) {
+  // 先に画面中央へ「YOU WIN!」または「YOU LOSE...」を1.3秒間表示してからリザルトを開く
+  var old = document.getElementById('koBannerOverlay');
+  if (old) old.remove();
+
+  var banner = document.createElement('div');
+  banner.id = 'koBannerOverlay';
+  banner.className = 'ko-banner';
+  banner.innerHTML =
+    '<div class="ko-main ' + (isWin ? 'win' : 'lose') + '">' + (isWin ? 'YOU WIN!' : 'YOU LOSE...') + '</div>' +
+    '<div class="ko-sub">' + (isWin ? 'VICTORY // 爆弾撃破' : 'DEFEAT // 爆弾オーバーフロー') + '</div>';
+  document.body.appendChild(banner);
+
+  setTimeout(function() {
+    banner.remove();
+    _koShowResult(isWin);
+  }, 1300);
+};
+</script><script>
+// 「ん」の n / nn 完全両立・先読みブリッジ（キャプチャ最優先で完全制御）
+var eatExtraNUntil = 0;
+
+var _fixNRender = renderRomaGuide;
+renderRomaGuide = function() {
+  _fixNRender();
+  // 「ん」で1打目の 'n' を打った直後（subTyped === 'n'）は、視覚的にも「ん」が完了した見た目にする
+  var curTok = tokens[tokenIdx];
+  if (curTok && curTok.kana === 'ん' && subTyped === 'n' && curTok.opts.includes('n')) {
+    var doneEl = document.querySelector('.word-ro .ro-done');
+    var leftEl = document.querySelector('.word-ro .ro-left');
+    if (doneEl && leftEl && leftEl.textContent.startsWith('n')) {
+      doneEl.textContent += 'n';
+      leftEl.textContent = leftEl.textContent.slice(1);
+    }
+  }
+};
+
+window.addEventListener('keydown', function(e) {
+  if (!battleActive || isCountingDown || waitingForStart || resultOpen || !curWord) return;
+  if (e.key.length !== 1 || e.ctrlKey || e.metaKey || e.altKey) return;
+  var ch = e.key.toLowerCase();
+
+  // 1) 語末「ん」を 'n' 1回でクリアした直後に2回目の 'n' を叩いた場合はミスにせず吸収
+  if (ch === 'n' && performance.now() < eatExtraNUntil && subTyped === '') {
+    var curTok = tokens[tokenIdx];
+    if (curTok && !curTok.opts.some(o => o.startsWith('n'))) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      eatExtraNUntil = 0;
+      return;
+    }
+  }
+
+  var curTok = tokens[tokenIdx];
+  if (!curTok || curTok.kana !== 'ん') return;
+
+  // 2) まだ 'n' を1回も打っていない状態で 'n' を押した場合
+  if (subTyped === '' && ch === 'n') {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    isCurrentCharMissed = false;
+    SoundFX.type();
+    if (typeof totalCorrectKeys !== 'undefined') totalCorrectKeys++;
+    if (typeof firstKeyTime !== 'undefined' && firstKeyTime === 0) firstKeyTime = performance.now();
+    lastKeyTime = performance.now();
+
+    // 語末の「ん」なら 1打で即単語クリア＆次の 'n' 吸収タイマーセット
+    if (tokenIdx + 1 >= tokens.length) {
+      eatExtraNUntil = performance.now() + 180;
+      SoundFX.chain(chain + 1);
+      tokenIdx++;
+      subTyped = '';
+      if (typeof onWordComplete === 'function') onWordComplete();
+      else nextWord();
+    } else {
+      // 途中の「ん」なら subTyped = 'n' にして 2打目の 'n' でも次の子音でも受けられる待機状態にする
+      subTyped = 'n';
+      renderRomaGuide();
+    }
+    return;
+  }
+
+  // 3) すでに 1回目の 'n' を打った状態（subTyped === 'n'）で次のキーを押した場合
+  if (subTyped === 'n') {
+    if (ch === 'n') {
+      // 2回目の 'n' → 「nn」として「ん」を確定！
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      isCurrentCharMissed = false;
+      SoundFX.type();
+      if (typeof totalCorrectKeys !== 'undefined') totalCorrectKeys++;
+      lastKeyTime = performance.now();
+      subTyped = '';
+      tokenIdx++;
+      if (tokenIdx >= tokens.length) {
+        SoundFX.chain(chain + 1);
+        if (typeof onWordComplete === 'function') onWordComplete();
+        else nextWord();
+      } else {
+        renderRomaGuide();
+      }
+      return;
+    }
+
+    // 'n' 以外の文字を押した場合：もし「n 1打OKな文字」なら、「ん」を確定させて次の文字処理へ流す！
+    if (curTok.opts.includes('n')) {
+      var nextTok = tokens[tokenIdx + 1];
+      if (nextTok && nextTok.opts.some(o => o.startsWith(ch))) {
+        subTyped = '';
+        tokenIdx++;
+        isCurrentCharMissed = false;
+        renderRomaGuide();
+        // ここで return しないことで、今回のキー ch がそのまま次の文字（nextTok）の1打目として処理される！
+      }
+    }
+  }
+}, true);
+</script><script>
+// バトル中の Esc 1回 = 即リトライ / 2回連続 = ホームへ戻る
+var lastBattleEscTime = 0;
+
+window.addEventListener('keydown', function(e) {
+  if (e.key !== 'Escape') return;
+  if (!document.body.classList.contains('in-battle')) return;
+  if (resultOpen) return;
+
+  e.preventDefault();
+  e.stopImmediatePropagation();
+
+  var now = performance.now();
+  if (now - lastBattleEscTime < 650) {
+    // 0.65秒以内に2回目の Esc → ホームへ戻る
+    lastBattleEscTime = 0;
+    renderPage('home');
+  } else {
+    // 1回目の Esc → 即リトライ＆2回目受付ヒント表示
+    lastBattleEscTime = now;
+    startBattle();
+    var logEl = document.getElementById('bLog');
+    if (logEl) {
+      logEl.innerHTML = '<span style="color:#e2b714;">リトライしました（もう1回 Esc でホームへ戻ります）</span>';
+    }
+  }
+}, true);
+
+// バトル画面上部の操作ガイドにも「Esc 1回: リトライ / 2回: ホーム」を表示
+var _escStartBattle = startBattle;
+startBattle = function() {
+  _escStartBattle();
+  var topBar = document.querySelector('.arena-top');
+  if (topBar && !topBar.dataset.escHintAdded) {
+    topBar.dataset.escHintAdded = '1';
+    var hint = document.createElement('span');
+    hint.style.cssText = 'font-size:0.8rem; color:#646669;';
+    hint.textContent = '[Esc] 1回: リトライ / 2回: ホーム';
+    topBar.appendChild(hint);
+  }
+};
+</script><script>
+(function() {
+  var nPending = false; // 「ん」で1打目の 'n' を打って待機中かどうか
+  var extraNWindow = 0; // 語末の「ん」を1打でクリアした直後の余分な 'n' 吸収タイマー
+
+  var _origNext = nextWord;
+  nextWord = function() {
+    nPending = false;
+    _origNext();
+  };
+
+  var _origRender = renderRomaGuide;
+  renderRomaGuide = function() {
+    _origRender();
+    if (nPending) {
+      var doneEl = document.querySelector('.word-ro .ro-done');
+      var leftEl = document.querySelector('.word-ro .ro-left');
+      if (doneEl && leftEl && leftEl.textContent.startsWith('n')) {
+        doneEl.textContent += 'n';
+        leftEl.textContent = leftEl.textContent.slice(1);
+      }
+    }
+  };
+
+  // 最上位のキャプチャリスナーで「ん」だけを完全に制御する
+  document.documentElement.addEventListener('keydown', function(e) {
+    if (!battleActive || isCountingDown || waitingForStart || resultOpen || !curWord) return;
+    if (e.key.length !== 1 || e.ctrlKey || e.metaKey || e.altKey) return;
+    var ch = e.key.toLowerCase();
+
+    // 語末「ん」を n 1打でクリアした直後(180ms以内)に 2打目の n を押した癖はミスにせず吸収
+    if (ch === 'n' && performance.now() < extraNWindow && !nPending && subTyped === '') {
+      var t = tokens[tokenIdx];
+      if (t && !t.opts.some(o => o.startsWith('n'))) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        extraNWindow = 0;
+        return;
+      }
+    }
+
+    var curTok = tokens[tokenIdx];
+    if (!curTok || curTok.kana !== 'ん') return;
+
+    // 次のトークンが母音(aiueo)・な行(n)・や行(y)なら「nn / xn」必須
+    var nextTok = tokens[tokenIdx + 1];
+    var mustDouble = nextTok && nextTok.opts.some(o => /^[aiueony]/.test(o));
+
+    // パターンA：まだ 'n' を1打も打っていない状態
+    if (!nPending && subTyped === '' && ch === 'n') {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      isCurrentCharMissed = false;
+      SoundFX.type();
+      totalCorrectKeys++;
+      if (firstKeyTime === 0) firstKeyTime = performance.now();
+      lastKeyTime = performance.now();
+
+      if (!nextTok) {
+        // 語末の「ん」：n 1打で即クリア＋余分な2打目n吸収
+        extraNWindow = performance.now() + 180;
+        SoundFX.chain(chain + 1);
+        tokenIdx++;
+        if (typeof onWordComplete === 'function') onWordComplete();
+        else nextWord();
+      } else {
+        // 途中の「ん」：nPending = true にして 2打目の 'n' でも次の子音でも受け付ける
+        nPending = true;
+        renderRomaGuide();
+      }
+      return;
+    }
+
+    // パターンB：1打目の 'n' を打った待機状態（nPending === true）
+    if (nPending) {
+      if (ch === 'n') {
+        // 2打目の 'n' → 「nn」で「ん」を確定！
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        nPending = false;
+        isCurrentCharMissed = false;
+        SoundFX.type();
+        totalCorrectKeys++;
+        lastKeyTime = performance.now();
+        tokenIdx++;
+        if (tokenIdx >= tokens.length) {
+          SoundFX.chain(chain + 1);
+          if (typeof onWordComplete === 'function') onWordComplete();
+          else nextWord();
+        } else {
+          renderRomaGuide();
+        }
+        return;
+      }
+
+      if (!mustDouble && nextTok && nextTok.opts.some(o => o.startsWith(ch))) {
+        // 次の子音（k, s, t, j, p など）が来た → 「ん」を n 1打で確定して、そのまま今回のキー ch を次トークンへ渡す！
+        nPending = false;
+        tokenIdx++;
+        isCurrentCharMissed = false;
+        renderRomaGuide();
+        // stopImmediatePropagation() を呼ばないことで、この後に続く標準処理が ch を nextTok の1打目として処理する！
+        return;
+      }
+
+      // mustDouble なのに 'n' 以外を押した、または全く違うキーを押した → ミス！
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      totalMissKeys++;
+      isCurrentCharMissed = true;
+      SoundFX.miss();
+      renderRomaGuide();
+      var roBox = document.querySelector('.word-ro');
+      if (roBox) {
+        roBox.classList.remove('shake-miss');
+        void roBox.offsetWidth;
+        roBox.classList.add('shake-miss');
+      }
+    }
+  }, true);
+})();
+</script><style>
+  #adminTriggerBtn { display: none !important;
+    position: fixed; right: 12px; bottom: 10px; z-index: 9000;
+    background: transparent; border: none; color: #3a3c42;
+    font-size: 0.75rem; font-family: monospace; cursor: pointer;
+    transition: color 0.2s;
+  }
+  #adminTriggerBtn:hover { color: #e2b714; }
+  #adminModalOverlay {
+    position: fixed; inset: 0; z-index: 10000;
+    background: rgba(10, 11, 13, 0.86); backdrop-filter: blur(5px);
+    display: none; align-items: center; justify-content: center;
+  }
+  .admin-panel {
+    width: 92%; max-width: 520px; background: #18191d;
+    border: 1px solid #3a3d45; border-top: 3px solid #e2b714;
+    border-radius: 10px; padding: 22px 24px; color: #d1d0c5;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+  }
+  .admin-title {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 1.1rem; font-weight: 800; color: #e2b714; margin-bottom: 16px;
+    border-bottom: 1px solid #2b2d33; padding-bottom: 10px;
+  }
+  .admin-sec { margin-bottom: 16px; }
+  .admin-sec-lbl { font-size: 0.78rem; color: #8c8f96; margin-bottom: 8px; font-weight: 700; }
+  .admin-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .admin-btn {
+    background: #23252b; border: 1px solid #363942; color: #d1d0c5;
+    padding: 9px 12px; border-radius: 6px; font-size: 0.85rem; font-weight: 700;
+    cursor: pointer; transition: all 0.15s; text-align: center;
+  }
+  .admin-btn:hover { background: #e2b714; color: #141517; border-color: #e2b714; }
+  .admin-btn.danger:hover { background: #ef4444; color: #fff; border-color: #ef4444; }
+  .admin-row { display: flex; gap: 8px; align-items: center; }
+  .admin-input {
+    width: 90px; background: #111215; border: 1px solid #363942; color: #e2b714;
+    padding: 7px 10px; border-radius: 6px; font-weight: 700; font-size: 0.9rem;
+  }
+</style><script>
+(function() {
+  if (document.getElementById('adminModalOverlay')) return;
+
+  // 右下の極小隠しトリガー
+  var trig = document.createElement('button');
+  trig.id = 'adminTriggerBtn';
+  trig.textContent = '[dev]';
+  trig.title = '管理者テスト画面 (F9)';
+  document.body.appendChild(trig);
+
+  // 管理者テストモーダル本体
+  var overlay = document.createElement('div');
+  overlay.id = 'adminModalOverlay';
+  overlay.innerHTML = `
+    <div class="admin-panel">
+      <div class="admin-title">
+        <span>🛠️ 管理者テストコンソール</span>
+        <button id="adminCloseBtn" style="background:none;border:none;color:#8c8f96;font-size:1.2rem;cursor:pointer;">✕</button>
+      </div>
+
+      <div class="admin-sec">
+        <div class="admin-sec-lbl">⚡ バトル即時テスト（対戦中のみ有効）</div>
+        <div class="admin-grid">
+          <button class="admin-btn" id="admWinBtn">🏆 即勝利 (YOU WIN!)</button>
+          <button class="admin-btn danger" id="admLoseBtn">💀 即敗北 (YOU LOSE)</button>
+          <button class="admin-btn" id="admSendBombBtn">💣 相手に爆弾 +3 送信</button>
+          <button class="admin-btn" id="admHealBombBtn">🛡️ 自分の爆弾 -3 解除</button>
+        </div>
+      </div>
+
+      <div class="admin-sec">
+        <div class="admin-sec-lbl">🏆 ランク・ステータス強制変更</div>
+        <div class="admin-row" style="margin-bottom:8px;">
+          <span style="font-size:0.82rem;">速度:</span>
+          <input type="number" id="admKpmInput" class="admin-input" placeholder="300">
+          <span style="font-size:0.82rem;">正確%:</span>
+          <input type="number" id="admAccInput" class="admin-input" placeholder="98">
+          <button class="admin-btn" id="admApplyRankBtn" style="flex:1;">反映</button>
+        </div>
+        <div class="admin-grid">
+          <button class="admin-btn" id="admPresetXBtn">👑 最高ランク X (650打鍵/100%)</button>
+          <button class="admin-btn" id="admPresetH4Btn">🔰 初期ランク H4 に戻す</button>
+        </div>
+      </div>
+
+      <div class="admin-sec" style="margin-bottom:0;">
+        <div class="admin-sec-lbl">🔓 ステージ解放・データ管理</div>
+        <div class="admin-grid">
+          <button class="admin-btn" id="admUnlockAllBtn">🔓 Lv.1〜30 全開放</button>
+          <button class="admin-btn danger" id="admResetAllBtn">🗑️ 全セーブデータ初期化</button><button class="admin-btn" id="admTestInviteBtn" style="grid-column:1/-1;">📩 招待ポップアップをテスト表示</button>
+        </div>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+
+  function toggleAdmin(force) {
+    var show = typeof force === 'boolean' ? force : (overlay.style.display !== 'flex');
+    if (show) {
+      var st = getSavedSkillStats();
+      document.getElementById('admKpmInput').value = st.kpm || 250;
+      document.getElementById('admAccInput').value = st.acc || 98;
+      overlay.style.display = 'flex';
+    } else {
+      overlay.style.display = 'none';
+    }
+  }
+
+  trig.onclick = () => toggleAdmin();
+  document.getElementById('adminCloseBtn').onclick = () => toggleAdmin(false);
+  overlay.onclick = (e) => { if (e.target === overlay) toggleAdmin(false); };
+
+  // F9キーでいつでも開閉
+  window.addEventListener('keydown', function(e) {
+    if (e.key === 'F9') {
+      e.preventDefault();
+      toggleAdmin();
+    }
+  }, true);
+
+  // バトル操作
+  document.getElementById('admWinBtn').onclick = () => {
+    toggleAdmin(false);
+    if (battleActive) { eBombs = 10; updateArenaUI(); checkJudge(); }
+    else alert('バトル画面を開いた状態で押してください！');
+  };
+  document.getElementById('admLoseBtn').onclick = () => {
+    toggleAdmin(false);
+    if (battleActive) { pBombs = 10; updateArenaUI(); checkJudge(); }
+    else alert('バトル画面を開いた状態で押してください！');
+  };
+  document.getElementById('admSendBombBtn').onclick = () => {
+    if (battleActive) { eBombs = Math.min(10, eBombs + 3); SoundFX.chain(3); updateArenaUI(); checkJudge(); toggleAdmin(false); }
+    else alert('バトル中に押してください！');
+  };
+  document.getElementById('admHealBombBtn').onclick = () => {
+    if (battleActive) { pBombs = Math.max(0, pBombs - 3); SoundFX.type(); updateArenaUI(); toggleAdmin(false); }
+    else alert('バトル中に押してください！');
+  };
+
+  // ランク反映
+  document.getElementById('admApplyRankBtn').onclick = () => {
+    var k = Math.max(0, parseInt(document.getElementById('admKpmInput').value || '0', 10));
+    var a = Math.min(100, Math.max(0, parseInt(document.getElementById('admAccInput').value || '100', 10)));
+    localStorage.setItem('tb_skill_kpm', k);
+    localStorage.setItem('tb_skill_acc', a);
+    toggleAdmin(false);
+    if (!document.body.classList.contains('in-battle')) renderPage('home');
+  };
+  document.getElementById('admPresetXBtn').onclick = () => {
+    localStorage.setItem('tb_skill_kpm', '650');
+    localStorage.setItem('tb_skill_acc', '100');
+    toggleAdmin(false);
+    if (!document.body.classList.contains('in-battle')) renderPage('home');
+  };
+  document.getElementById('admPresetH4Btn').onclick = () => {
+    localStorage.removeItem('tb_skill_kpm');
+    localStorage.removeItem('tb_skill_acc');
+    toggleAdmin(false);
+    if (!document.body.classList.contains('in-battle')) renderPage('home');
+  };
+
+  // ステージ全開放・全初期化
+  document.getElementById('admUnlockAllBtn').onclick = () => {
+    localStorage.setItem('tb_unlocked_lv', '30');
+    toggleAdmin(false);
+    if (!document.body.classList.contains('in-battle')) renderPage('bomb');
+  };
+  document.getElementById('admTestInviteBtn').onclick = () => {
+    toggleAdmin(false);
+    if (typeof showInviteToast === 'function') showInviteToast('test_friend', 'S4', { send: ()=>{}, close: ()=>{} });
+  };
+  document.getElementById('admResetAllBtn').onclick = () => {
+    ['tb_skill_kpm', 'tb_skill_acc', 'tb_unlocked_lv', 'tb_wins', 'tb_max_chain', 'tb_rank'].forEach(k => localStorage.removeItem(k));
+    toggleAdmin(false);
+    renderPage('home');
+  };
+})();
+</script><style>
+  .friend-box {
+    width: 100%; max-width: 560px; margin: 20px auto;
+    background: #1a1b1f; border: 1px solid #2d2f36; border-radius: 10px;
+    padding: 28px; text-align: center;
+  }
+  .friend-code-display {
+    font-size: 2.4rem; font-weight: 900; letter-spacing: 6px;
+    color: #e2b714; background: #121316; border: 1px dashed #4a4d57;
+    padding: 14px 20px; border-radius: 8px; margin: 14px 0;
+    user-select: all;
+  }
+  .friend-input {
+    background: #121316; border: 1px solid #3a3d45; color: #e2b714;
+    font-size: 1.5rem; font-weight: 800; letter-spacing: 4px;
+    text-align: center; padding: 10px 14px; border-radius: 8px;
+    width: 210px; text-transform: uppercase;
+  }
+  .friend-status {
+    margin-top: 14px; font-size: 0.9rem; color: #8c8f96; min-height: 1.4em;
+  }
+</style><script>
+</script>
+<script>
+</script>
+
+<script>
+</script>
+
+<script>
+// WebRTC (PeerJS) ID招待 & 右上メールアイコン（控えめドット通知）
+var pvpPeer=null,pvpConn=null,isPvpBattle=false,pvpEnemyName='ともだち',currentWaitId='',pendingInvites=[],mailBoxOpen=false;
+function getMyPlayerId(){for(const k of ['tb_player_id','tb_player_name','tb_name','player_id','playerName','username']){const v=localStorage.getItem(k);if(v&&v.trim())return v.trim();}const m=document.body.innerText.match(/player:\s*([^\s]+)/);return(m&&m[1])?m[1].trim():'player1';}
+function toPeerTopic(id){return 'taikoro-pvp-id-'+Array.from(id.trim().toLowerCase()).map(ch=>ch.charCodeAt(0).toString(16)).join('');}
+function ensureMailWidget(){if(document.getElementById('pvpMailWidget'))return;const w=document.createElement('div');w.id='pvpMailWidget';w.style.cssText='position:fixed;top:14px;right:16px;z-index:9998;';w.innerHTML='<button id="pvpMailBtn" title="招待メール" style="position:relative;background:#1e2025;border:1px solid #2c2e33;color:#8c8f96;width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg><span id="pvpMailDot" style="display:none;position:absolute;top:6px;right:6px;width:5px;height:5px;border-radius:50%;background:#9e8216;opacity:0.6;"></span></button><div id="pvpMailPopup" style="display:none;position:absolute;top:44px;right:0;width:265px;background:#1e2025;border:1px solid #363942;border-radius:8px;padding:12px;box-shadow:0 12px 30px rgba(0,0,0,0.7);color:#d1d0c5;"><div style="font-size:0.76rem;color:#8c8f96;font-weight:700;padding-bottom:8px;margin-bottom:8px;border-bottom:1px solid #2c2e33;display:flex;justify-content:space-between;"><span>📩 招待メール</span><span id="pvpMailClose" style="cursor:pointer;">✕</span></div><div id="pvpMailList" style="max-height:220px;overflow-y:auto;"></div></div>';document.body.appendChild(w);const b=document.getElementById('pvpMailBtn'),p=document.getElementById('pvpMailPopup');b.onclick=(e)=>{e.stopPropagation();mailBoxOpen=!mailBoxOpen;p.style.display=mailBoxOpen?'block':'none';renderMailList();};document.getElementById('pvpMailClose').onclick=()=>{mailBoxOpen=false;p.style.display='none';};document.addEventListener('click',(e)=>{if(mailBoxOpen&&!w.contains(e.target)){mailBoxOpen=false;p.style.display='none';}});}
+function updateMailIndicator(){ensureMailWidget();const d=document.getElementById('pvpMailDot');if(d)d.style.display=pendingInvites.length>0?'block':'none';if(mailBoxOpen)renderMailList();}
+function renderMailList(){const l=document.getElementById('pvpMailList');if(!l)return;if(!pendingInvites.length){l.innerHTML='<div style="font-size:0.78rem;color:#646669;text-align:center;padding:14px 0;">新しい招待はありません</div>';return;}l.innerHTML=pendingInvites.map((v,i)=>'<div style="background:#141518;border:1px solid #2c2e33;border-radius:6px;padding:9px 10px;margin-bottom:8px;"><div style="font-size:0.84rem;font-weight:800;margin-bottom:6px;">'+v.fromName+' <span style="font-size:0.74rem;color:#8c8f96;">('+v.fromRank+')</span></div><div style="display:flex;gap:6px;"><button onclick="acceptMailInvite('+i+')" style="flex:1;background:#e2b714;color:#18191d;border:none;border-radius:4px;padding:5px;font-weight:800;font-size:0.76rem;cursor:pointer;">参加</button><button onclick="declineMailInvite('+i+')" style="background:#26282e;color:#8c8f96;border:1px solid #363942;border-radius:4px;padding:5px 8px;font-size:0.76rem;cursor:pointer;">拒否</button></div></div>').join('');}
+function showInviteToast(n,r,conn){pendingInvites.push({fromName:n||'ともだち',fromRank:r||'H4',conn:conn});updateMailIndicator();}
+window.acceptMailInvite=function(i){const v=pendingInvites[i];if(!v)return;pendingInvites.splice(i,1);mailBoxOpen=false;const p=document.getElementById('pvpMailPopup');if(p)p.style.display='none';updateMailIndicator();pvpConn=v.conn;pvpEnemyName=v.fromName+' ('+v.fromRank+')';const r=(typeof getSavedSkillStats==='function')?getSavedSkillStats().rank.name:'H4';try{v.conn.send({type:'accept',name:getMyPlayerId(),rank:r});}catch(e){}launchPvpMatch();};
+window.declineMailInvite=function(i){const v=pendingInvites[i];if(!v)return;pendingInvites.splice(i,1);updateMailIndicator();try{v.conn.send({type:'decline'});v.conn.close();}catch(e){}};
+function initGlobalPvpListener(){ensureMailWidget();if(typeof Peer==='undefined')return;const id=getMyPlayerId();if(pvpPeer&&!pvpPeer.destroyed&&currentWaitId===id)return;if(pvpPeer){try{pvpPeer.destroy();}catch(e){}}currentWaitId=id;pvpPeer=new Peer(toPeerTopic(id));pvpPeer.on('connection',(conn)=>{conn.on('data',(m)=>{if(!m||!m.type)return;if(m.type==='invite')showInviteToast(m.name,m.rank,conn);else if(m.type==='bomb'&&battleActive&&isPvpBattle&&conn===pvpConn){const a=Number(m.count||1);pBombs=Math.min(10,pBombs+a);SoundFX.miss();setLog('⚠️ '+pvpEnemyName+' の連鎖！爆弾 +'+a+'個！');updateArenaUI();checkJudge();}else if(m.type==='lose'&&battleActive&&isPvpBattle&&conn===pvpConn){eBombs=10;updateArenaUI();checkJudge();}});});}
+setTimeout(initGlobalPvpListener,300);
+var _friendRenderPage=renderPage;renderPage=function(page){if(page==='pvp'||page==='friend'||page==='invite'){const id=getMyPlayerId(),rk=(typeof getSavedSkillStats==='function')?getSavedSkillStats().rank.name:'H4';initGlobalPvpListener();document.body.classList.remove('in-battle');const ct=document.getElementById('main')||document.querySelector('.mt-shell')||document.querySelector('.wrap')||document.body;ct.innerHTML='<div style="width:100%;max-width:520px;margin:0 auto;padding:28px 16px;color:#d1d0c5;"><div style="margin-bottom:32px;display:flex;justify-content:space-between;align-items:center;"><button id="pvpBackBtn" style="background:none;border:none;color:#646669;font-size:0.9rem;cursor:pointer;">← 戻る</button><span style="font-size:0.82rem;color:#646669;">あなたのID: <strong style="color:#e2b714;">'+id+'</strong></span></div><div style="background:#1e2025;border:1px solid #2c2e33;border-radius:8px;padding:22px 24px;"><div style="font-size:0.85rem;margin-bottom:12px;">招待する相手のIDを入力（1文字から可）</div><div style="display:flex;gap:10px;"><input type="text" id="joinCodeInput" placeholder="例: a / 1 / friend" style="flex:1;background:#141518;border:1px solid #2c2e33;color:#d1d0c5;padding:10px 14px;border-radius:6px;font-size:0.95rem;outline:none;"><button id="joinRoomBtn" style="background:#e2b714;color:#18191d;border:none;border-radius:6px;padding:10px 18px;font-weight:800;font-size:0.88rem;cursor:pointer;">招待を送信</button></div><div id="pvpNetStatus" style="margin-top:12px;font-size:0.8rem;color:#646669;"><span style="color:#e2b714;">●</span> 待機中（届いた招待は右上のメールアイコンに入ります）</div></div></div>';const st=document.getElementById('pvpNetStatus'),inp=document.getElementById('joinCodeInput');document.getElementById('pvpBackBtn').onclick=()=>location.reload();function sendInv(){const tid=inp.value.trim();if(!tid)return;if(tid.toLowerCase()===id.toLowerCase()){st.textContent='自分自身には送信できません';return;}if(!pvpPeer||pvpPeer.destroyed)pvpPeer=new Peer();st.innerHTML='<span style="color:#e2b714;">送信中...</span> 「<b>'+tid+'</b>」に送信中...';const conn=pvpPeer.connect(toPeerTopic(tid),{reliable:true});pvpConn=conn;conn.on('open',()=>{conn.send({type:'invite',name:id,rank:rk});st.innerHTML='<span style="color:#e2b714;">●</span> 「<b>'+tid+'</b>」のメールに招待を送りました！応答待ち...';});conn.on('data',(m)=>{if(!m||!m.type)return;if(m.type==='accept'){pvpEnemyName=(m.name||tid)+' ('+(m.rank||'H4')+')';launchPvpMatch();}else if(m.type==='decline'){st.textContent='相手が辞退しました';}else if(m.type==='bomb'&&battleActive&&isPvpBattle){const a=Number(m.count||1);pBombs=Math.min(10,pBombs+a);SoundFX.miss();setLog('⚠️ '+pvpEnemyName+' の連鎖！爆弾 +'+a+'個！');updateArenaUI();checkJudge();}else if(m.type==='lose'&&battleActive&&isPvpBattle){eBombs=10;updateArenaUI();checkJudge();}});conn.on('error',()=>{st.textContent='相手が見つかりませんでした';});}document.getElementById('joinRoomBtn').onclick=sendInv;inp.addEventListener('keydown',(e)=>{if(e.key==='Enter'){e.preventDefault();sendInv();}});return;}try{_friendRenderPage(page);}catch(e){}setTimeout(initGlobalPvpListener,200);};
+function launchPvpMatch(){mailBoxOpen=false;const p=document.getElementById('pvpMailPopup');if(p)p.style.display='none';isPvpBattle=true;curLevel=5;startBattle();if(typeof enemyTimer!=='undefined'&&enemyTimer){clearInterval(enemyTimer);enemyTimer=null;}const et=document.querySelector('.fighter.enemy .f-name');if(et)et.textContent=pvpEnemyName;const lv=document.querySelector('.arena-lv');if(lv)lv.textContent='PVP // ID通信対戦';}
+var _pvpCheckJudge=checkJudge;checkJudge=function(){const w=battleActive;_pvpCheckJudge();if(w&&!battleActive&&isPvpBattle&&pvpConn&&pvpConn.open&&pBombs>=10)pvpConn.send({type:'lose'});};
+var _prevEBombs=0,_pvpUpdateUI=updateArenaUI;updateArenaUI=function(){if(isPvpBattle&&battleActive&&pvpConn&&pvpConn.open&&eBombs>_prevEBombs)pvpConn.send({type:'bomb',count:eBombs-_prevEBombs});_prevEBombs=eBombs;_pvpUpdateUI();};
+</script>
+
+<script>
+// RANKING SYSTEM
+function getRankingData(){
+  var raw = localStorage.getItem('tb_ranking_v1');
+  if(raw){ try { return JSON.parse(raw); } catch(e){} }
+  return [
+    { name: 'shadow_key', rank: 'X1', kpm: 540, wins: 42, chain: 18, score: 9850 },
+    { name: 'kaze_type',  rank: 'S5', kpm: 460, wins: 31, chain: 15, score: 8420 },
+    { name: 'nova_77',    rank: 'S2', kpm: 410, wins: 24, chain: 12, score: 7390 },
+    { name: 'zero_x',     rank: 'A4', kpm: 355, wins: 18, chain: 10, score: 6280 },
+    { name: 'mira_k',     rank: 'A1', kpm: 310, wins: 13, chain: 9,  score: 5410 },
+    { name: 'ryu_dev',    rank: 'B3', kpm: 265, wins: 9,  chain: 7,  score: 4520 },
+    { name: 'sora_25',    rank: 'C2', kpm: 215, wins: 6,  chain: 6,  score: 3640 },
+    { name: 'haru_t',     rank: 'D4', kpm: 175, wins: 4,  chain: 5,  score: 2890 },
+    { name: 'rookie_01',  rank: 'F1', kpm: 125, wins: 2,  chain: 3,  score: 1950 }
+  ];
+}
+
+function syncMyRanking(){
+  var myId = (typeof getMyPlayerId === 'function') ? getMyPlayerId() : (localStorage.getItem('tb_player_id') || 'guest');
+  var st = (typeof getSavedSkillStats === 'function') ? getSavedSkillStats() : { avgKpm: 150, avgAcc: 95, rank: { name: 'H4' } };
+  var wins = Number(localStorage.getItem('tb_wins') || 0);
+  var chain = Number(localStorage.getItem('tb_max_chain') || 0);
+  var kpm = Math.round(st.avgKpm || 0);
+  var score = Math.round(kpm * 12 + wins * 85 + chain * 60);
+
+  var list = getRankingData().filter(function(x){ return !x.isMe && x.name !== myId; });
+  list.push({ name: myId, rank: st.rank.name, kpm: kpm, wins: wins, chain: chain, score: score, isMe: true });
+  list.sort(function(a, b){ return b.score - a.score; });
+  list = list.slice(0, 10);
+  localStorage.setItem('tb_ranking_v1', JSON.stringify(list));
+  return list;
+}
+
+function injectRankingButton(){
+  var btns = Array.from(document.querySelectorAll('button'));
+  if(!btns.length || document.getElementById('navRankBtn')) return;
+  var target = btns.find(function(b){ return b.textContent.indexOf('遊び方') >= 0 || b.textContent.indexOf('プレイヤー設定') >= 0; });
+  if(!target || !target.parentElement) return;
+  var rb = target.cloneNode(true);
+  rb.id = 'navRankBtn';
+  rb.textContent = 'ランキング';
+  rb.onclick = function(){ renderPage('ranking'); };
+  target.parentElement.insertBefore(rb, target);
+}
+
+var _rankRenderPage = renderPage;
+renderPage = function(page){
+  if(page === 'ranking'){
+    var list = syncMyRanking();
+    document.body.classList.remove('in-battle');
+    var ct = document.getElementById('main') || document.querySelector('.mt-shell') || document.querySelector('.wrap') || document.body;
+    var rows = list.map(function(r, i){
+      var medal = i === 0 ? '👑' : (i === 1 ? '🥈' : (i === 2 ? '🥉' : (i + 1)));
+      var bg = r.isMe ? 'background:rgba(226,183,20,0.12);border:1px solid #e2b714;' : 'background:#141518;border:1px solid #26282e;';
+      var nameColor = r.isMe ? '#e2b714' : '#d1d0c5';
+      return '<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-radius:6px;margin-bottom:7px;' + bg + '">' +
+        '<div style="display:flex;align-items:center;gap:12px;">' +
+          '<span style="width:24px;text-align:center;font-weight:900;color:#e2b714;">' + medal + '</span>' +
+          '<div>' +
+            '<div style="font-size:0.9rem;font-weight:800;color:' + nameColor + ';">' + r.name + (r.isMe ? ' <span style="font-size:0.7rem;color:#e2b714;">(YOU)</span>' : '') + '</div>' +
+            '<div style="font-size:0.74rem;color:#8c8f96;">ランク ' + r.rank + ' / ' + r.kpm + ' KPM / ' + r.wins + '勝</div>' +
+          '</div>' +
+        '</div>' +
+        '<div style="text-align:right;">' +
+          '<div style="font-size:0.95rem;font-weight:900;color:#e2b714;">' + r.score.toLocaleString() + ' <span style="font-size:0.7rem;color:#8c8f96;">pt</span></div>' +
+          '<div style="font-size:0.7rem;color:#646669;">最大' + r.chain + '連鎖</div>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+
+    ct.innerHTML = '<div style="width:100%;max-width:540px;margin:0 auto;padding:24px 16px;color:#d1d0c5;">' +
+      '<div style="margin-bottom:20px;display:flex;justify-content:space-between;align-items:center;">' +
+        '<button id="rankBackBtn" style="background:none;border:none;color:#646669;font-size:0.9rem;cursor:pointer;">← 戻る</button>' +
+        '<span style="font-size:0.8rem;color:#8c8f96;">TOP 10 LEADERBOARD</span>' +
+      '</div>' +
+      '<div style="background:#1e2025;border:1px solid #2c2e33;border-radius:8px;padding:18px 18px 12px;">' +
+        '<div style="font-size:0.95rem;font-weight:800;color:#d1d0c5;margin-bottom:14px;">🏆 総合スコアランキング</div>' +
+        rows +
+      '</div>' +
+    '</div>';
+    document.getElementById('rankBackBtn').onclick = function(){ location.reload(); };
+    return;
+  }
+  try { _rankRenderPage(page); } catch(e){}
+  setTimeout(injectRankingButton, 60);
+};
+
+var _rankCheckJudge = checkJudge;
+checkJudge = function(){
+  var w = battleActive;
+  _rankCheckJudge();
+  if(w && !battleActive){ setTimeout(syncMyRanking, 200); }
+};
+
+setTimeout(function(){ syncMyRanking(); injectRankingButton(); }, 250);
+</script>
+</body>
+</html>
+

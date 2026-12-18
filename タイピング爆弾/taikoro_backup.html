@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>TYPE BOMBARD</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Meiryo", sans-serif; border-radius: 0 !important; }
+  body { display: flex; min-height: 100vh; color: #f8fafc; overflow-x: hidden; background: linear-gradient(rgba(5, 8, 17, 0.55), rgba(5, 8, 17, 0.72)), url("bg.jpg") center/cover no-repeat fixed #070d19; }
+
+  .sidebar { width: 245px; min-width: 245px; height: 100vh; position: sticky; top: 0; background: linear-gradient(180deg, rgba(6, 12, 22, 0.92), rgba(10, 20, 36, 0.88)); backdrop-filter: blur(10px); color: #e2e8f0; display: flex; flex-direction: column; justify-content: space-between; padding: 24px 0 20px; border-right: 2px solid #38bdf8; box-shadow: 4px 0 20px rgba(0, 0, 0, 0.7); }
+  .brand-mini { padding: 0 22px 16px; border-bottom: 1px solid rgba(56, 189, 248, 0.3); }
+  .brand-main { font-size: 1.15rem; font-weight: 900; letter-spacing: 4px; color: #38bdf8; }
+  .brand-sub { font-size: 0.65rem; letter-spacing: 2px; color: #64748b; font-weight: 800; margin-top: 2px; }
+  .nav-item { padding: 16px 22px; cursor: pointer; position: relative; transition: 0.15s; border-bottom: 1px solid rgba(255, 255, 255, 0.05); display: flex; align-items: center; gap: 12px; }
+  .nav-num { font-family: monospace; font-size: 0.8rem; font-weight: 900; color: #38bdf8; opacity: 0.7; }
+  .nav-text-wrap { display: flex; flex-direction: column; }
+  .nav-title { font-size: 1rem; font-weight: 900; letter-spacing: 1px; }
+  .nav-sub { font-size: 0.65rem; color: #64748b; font-weight: 800; letter-spacing: 1.5px; margin-top: 2px; }
+  .nav-item:hover { background: rgba(56, 189, 248, 0.12); padding-left: 28px; }
+  .nav-item.active { background: linear-gradient(90deg, rgba(56, 189, 248, 0.28), rgba(56, 189, 248, 0.04)); color: #ffffff; border-left: 5px solid #38bdf8; }
+  .nav-item.active .nav-num, .nav-item.active .nav-sub { color: #7dd3fc; opacity: 1; }
+  .nav-item.active::after { content: ""; position: absolute; right: 0; top: 50%; transform: translateY(-50%); border: 9px solid transparent; border-right-color: #38bdf8; }
+  .side-status { margin: auto 20px 16px; padding: 12px; border: 1px solid rgba(56, 189, 248, 0.25); border-left: 3px solid #38bdf8; background: rgba(15, 23, 42, 0.55); font-family: monospace; font-size: 0.72rem; color: #94a3b8; line-height: 1.7; }
+  .mail-area { padding: 0 20px; }
+  .mail-btn { width: 100%; padding: 13px; background: rgba(15, 23, 42, 0.95); color: #38bdf8; border: 1px solid #38bdf8; border-left: 4px solid #38bdf8; font-weight: 900; cursor: pointer; transition: 0.15s; letter-spacing: 1px; }
+  .mail-btn:hover, .mail-btn.active { background: #38bdf8; color: #0f172a; }
+
+  .main-wrap { flex: 1; display: flex; flex-direction: column; padding: 24px 40px; overflow-y: auto; }
+  .top-title { text-align: center; margin-bottom: 20px; }
+  .logo { font-size: 2.3rem; font-weight: 900; letter-spacing: 6px; color: #ffffff; text-shadow: 0 0 18px rgba(56, 189, 248, 0.8), 0 4px 0 #0284c7; }
+  .catch-copy { font-size: 1.25rem; font-weight: 900; margin-top: 8px; letter-spacing: 3px; color: #f8fafc; }
+  .cursor-bar { display: inline-block; width: 6px; height: 1.2em; background: #ffffff; vertical-align: middle; margin-left: 6px; animation: blink 1s infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  .upper-grid { max-width: 960px; width: 100%; margin: 0 auto; display: flex; gap: 32px; align-items: flex-start; }
+  .center-col { flex: 1; display: flex; flex-direction: column; gap: 14px; }
+  .side-col { width: 285px; }
+
+  .z-btn { width: 100%; padding: 22px 26px; background: rgba(12, 16, 22, 0.92); color: #ffffff; border: 1px solid rgba(148, 163, 184, 0.45); border-left: 6px solid #38bdf8; font-size: 1.25rem; font-weight: 900; letter-spacing: 2px; cursor: pointer; transition: 0.18s; text-align: center; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.65); }
+  .z-btn:hover { background: rgba(20, 30, 44, 0.98); border-color: #7dd3fc; border-left-width: 12px; transform: translateY(-2px); }
+  .z-btn.primary { border-left-color: #fde047; }
+
+  .inline-panel { background: rgba(15, 23, 36, 0.95); border: 1px solid #38bdf8; border-left: 6px solid #38bdf8; padding: 16px 20px; display: flex; flex-direction: column; gap: 10px; }
+  .inline-row { display: flex; gap: 10px; }
+  .inline-input { flex: 1; padding: 10px 12px; background: #0f172a; border: 1px solid #7dd3fc; color: #fff; font-size: 1rem; font-weight: 900; }
+  .inline-submit { padding: 10px 22px; background: #0284c7; color: #fff; border: 1px solid #bae6fd; font-weight: 900; cursor: pointer; }
+  .inline-submit:hover { background: #38bdf8; color: #0f172a; }
+  .status-banner { padding: 12px 16px; background: rgba(2, 132, 199, 0.25); border-left: 5px solid #38bdf8; color: #bae6fd; font-size: 0.92rem; font-weight: 900; }
+  .status-banner.warn { background: rgba(234, 179, 8, 0.2); border-left-color: #fde047; color: #fef08a; }
+  .login-box { background: rgba(135, 175, 215, 0.68); backdrop-filter: blur(8px); border: 2px solid #ffffff; padding: 18px 20px; color: #0f172a; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6); }
+  .login-label { display: block; font-size: 0.92rem; font-weight: 900; margin-bottom: 5px; color: #0f172a; }
+  .login-input { width: 100%; padding: 8px 10px; border: 1px solid #475569; background: rgba(235, 244, 255, 0.92); font-size: 0.95rem; font-weight: 800; color: #0f172a; margin-bottom: 12px; }
+  .login-submit { padding: 7px 18px; background: #f1f5f9; color: #0f172a; border: 1px solid #475569; font-size: 0.95rem; font-weight: 900; cursor: pointer; margin-bottom: 12px; }
+  .login-link { display: block; font-size: 0.85rem; font-weight: 800; color: #0f172a; text-decoration: underline; cursor: pointer; margin-top: 6px; }
+  .logged-in-name { font-size: 1.25rem; font-weight: 900; color: #0f172a; border-bottom: 2px solid #0f172a; padding-bottom: 6px; margin-bottom: 10px; }
+
+  .lower-white-section { max-width: 960px; width: 100%; margin: 28px auto 0; background: rgba(255, 255, 255, 0.72); backdrop-filter: blur(6px); color: #0f172a; border-top: 6px solid #38bdf8; padding: 24px 30px; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.7); }
+  .white-heading { text-align: center; font-size: 1.3rem; font-weight: 900; letter-spacing: 2px; border-bottom: 3px solid #0f172a; padding-bottom: 8px; margin-bottom: 14px; }
+  .white-desc { text-align: center; font-size: 0.95rem; line-height: 1.8; font-weight: 700; color: #1e293b; margin-bottom: 18px; }
+  .white-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .w-stat-item { background: rgba(241, 245, 249, 0.75); border-left: 5px solid #0284c7; padding: 14px; text-align: center; }
+  .w-stat-label { font-size: 0.8rem; font-weight: 900; color: #475569; margin-bottom: 4px; }
+  .w-stat-val { font-size: 1.4rem; font-weight: 900; color: #0284c7; }
+
+  .battle-arena { max-width: 960px; width: 100%; margin: 0 auto; background: rgba(8, 13, 24, 0.92); border: 2px solid #38bdf8; padding: 20px; box-shadow: 0 12px 36px rgba(0,0,0,0.85); }
+  .arena-top { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid rgba(56, 189, 248, 0.4); padding-bottom: 12px; margin-bottom: 18px; }
+  .arena-fields { display: grid; grid-template-columns: 180px 1fr 180px; gap: 20px; align-items: stretch; }
+  .field-box { background: rgba(15, 23, 42, 0.95); border: 2px solid #475569; padding: 10px; display: flex; flex-direction: column; justify-content: space-between; }
+  .field-box.player { border-color: #38bdf8; }
+  .field-box.enemy { border-color: #f43f5e; }
+  .field-head { font-size: 0.88rem; font-weight: 900; text-align: center; padding-bottom: 6px; border-bottom: 1px solid rgba(255,255,255,0.15); }
+  .bomb-stack { height: 240px; display: flex; flex-direction: column-reverse; gap: 4px; padding: 6px 0; border-top: 2px dashed #ef4444; margin-top: 6px; }
+  .bomb-block { height: 20px; width: 100%; background: linear-gradient(90deg, #ef4444, #f97316); border-left: 4px solid #fef08a; font-size: 0.7rem; font-weight: 900; color: #fff; display: flex; align-items: center; justify-content: center; letter-spacing: 2px; }
+  .typing-core { background: rgba(12, 18, 30, 0.98); border: 1px solid #38bdf8; border-top: 5px solid #fde047; padding: 20px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
+  .chain-meter { font-size: 1.25rem; font-weight: 900; color: #fde047; letter-spacing: 2px; min-height: 1.6em; margin-bottom: 6px; }
+  .chain-bar-bg { width: 100%; height: 6px; background: #1e293b; margin-bottom: 16px; }
+  .chain-bar-fill { height: 100%; width: 0%; background: #fde047; transition: width 0.08s linear; }
+  .word-jp { font-size: 1.9rem; font-weight: 900; color: #ffffff; margin-bottom: 10px; letter-spacing: 2px; }
+  .word-ro { font-family: monospace; font-size: 1.65rem; font-weight: 900; letter-spacing: 4px; margin-bottom: 16px; }
+  .ro-done { color: #38bdf8; }
+  .ro-left { color: #94a3b8; }
+  .battle-log { font-size: 0.88rem; font-weight: 900; color: #7dd3fc; min-height: 1.4em; }
+</style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div>
+      <div class="brand-mini">
+        <div class="brand-main">COMMAND</div>
+        <div class="brand-sub">SYSTEM NAVIGATION</div>
+      </div>
+      <div class="nav-item active" onclick="renderPage('home', this)">
+        <span class="nav-num">01</span>
+        <div class="nav-text-wrap"><span class="nav-title">ホーム</span><span class="nav-sub">MAIN LOBBY</span></div>
+      </div>
+      <div class="nav-item" onclick="renderPage('bomb', this)">
+        <span class="nav-num">02</span>
+        <div class="nav-text-wrap"><span class="nav-title">ワード爆弾バトル</span><span class="nav-sub">CHAIN BATTLE</span></div>
+      </div>
+      <div class="nav-item" onclick="renderPage('pvp', this)">
+        <span class="nav-num">03</span>
+        <div class="nav-text-wrap"><span class="nav-title">対人対戦・部屋</span><span class="nav-sub">ONLINE ROOM</span></div>
+      </div>
+    </div>
+    <div>
+      <div class="side-status">STATUS: ONLINE<br>SERVER: JP-EAST<br>MODE: STRAIGHT-UI</div>
+      <div class="mail-area"><button class="mail-btn" id="mailNavBtn" onclick="renderPage('mail', this)">招待メール一覧</button></div>
+    </div>
+  </aside>
+
+  <div class="main-wrap">
+    <div class="top-title">
+      <div class="logo">TYPE BOMBARD</div>
+      <div class="catch-copy">打鍵を極めろ。爆弾を送り込め。<span class="cursor-bar"></span></div>
+    </div>
+    <div id="pageBody"></div>
+  </div>
+<script>
+  let isRegisterMode = false, inviteOpen = false, battleActive = false;
+  let pBombs = 0, eBombs = 0, chain = 0, chainTime = 0, curWord = null, charIdx = 0, battleTimer = null, cpuTimer = null;
+
+  const wordBank = [
+    { jp: '電光石火', ro: 'denkousekka' }, { jp: '一発逆転', ro: 'ippatsugyakuten' },
+    { jp: '起死回生', ro: 'kishikaisei' }, { jp: '連鎖反応', ro: 'rensahannou' },
+    { jp: '爆弾投下', ro: 'bakudantouka' }, { jp: '完全勝利', ro: 'kanzensyouri' },
+    { jp: '宇宙空間', ro: 'utyuukuukan' }, { jp: '高速打鍵', ro: 'kousokudaken' },
+    { jp: '限界突破', ro: 'genkaitoppa' }, { jp: '相殺防御', ro: 'sousaibougyo' }
+  ];
+
+  window.onload = function() { renderPage('home'); };
+  function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
+  function stopBattle() { battleActive = false; clearInterval(battleTimer); clearInterval(cpuTimer); }
+
+  function startBattle() {
+    stopBattle(); battleActive = true; pBombs = 0; eBombs = 0; chain = 0; chainTime = 0;
+    const body = document.getElementById('pageBody'); body.innerHTML = '';
+    const arena = el('div', 'battle-arena');
+    const top = el('div', 'arena-top');
+    const pName = localStorage.getItem('tb_current_user') || 'YOU';
+    top.appendChild(el('div', '', 'VS CPU BATTLE // 10段到達で決着'));
+    const quitBtn = el('button', 'inline-submit', 'バトル中断');
+    quitBtn.onclick = function() { stopBattle(); renderPage('bomb'); };
+    top.appendChild(quitBtn); arena.appendChild(top);
+
+    const fields = el('div', 'arena-fields');
+    const pBox = el('div', 'field-box player');
+    pBox.appendChild(el('div', 'field-head', pName + '（あなた）'));
+    const pStack = el('div', 'bomb-stack'); pStack.id = 'pStack';
+    const pCount = el('div', 'field-head', '爆弾: 0 / 10'); pCount.id = 'pCount';
+    pBox.append(pStack, pCount);
+
+    const core = el('div', 'typing-core');
+    const cMeter = el('div', 'chain-meter', 'READY'); cMeter.id = 'chainMeter';
+    const barBg = el('div', 'chain-bar-bg');
+    const barFill = el('div', 'chain-bar-fill'); barFill.id = 'chainBar';
+    barBg.appendChild(barFill);
+    const wJp = el('div', 'word-jp', ''); wJp.id = 'wJp';
+    const wRo = el('div', 'word-ro');
+    const sDone = el('span', 'ro-done', ''); sDone.id = 'sDone';
+    const sLeft = el('span', 'ro-left', ''); sLeft.id = 'sLeft';
+    wRo.append(sDone, sLeft);
+    const bLog = el('div', 'battle-log', 'キーボードを直接タイプして攻撃！'); bLog.id = 'bLog';
+    core.append(cMeter, barBg, wJp, wRo, bLog);
+
+    const eBox = el('div', 'field-box enemy');
+    eBox.appendChild(el('div', 'field-head', 'CPU（Lv.1）'));
+    const eStack = el('div', 'bomb-stack'); eStack.id = 'eStack';
+    const eCount = el('div', 'field-head', '爆弾: 0 / 10'); eCount.id = 'eCount';
+    eBox.append(eStack, eCount);
+
+    fields.append(pBox, core, eBox); arena.appendChild(fields); body.appendChild(arena);
+    nextWord(); updateArenaUI();
+
+    battleTimer = setInterval(function() {
+      if (!battleActive || chain <= 0) return;
+      chainTime -= 100;
+      const bar = document.getElementById('chainBar');
+      if (bar) bar.style.width = Math.max(0, (chainTime / 4500) * 100) + '%';
+      if (chainTime <= 0) { chain = 0; const cm = document.getElementById('chainMeter'); if (cm) cm.textContent = 'CHAIN RESET'; }
+    }, 100);
+
+    cpuTimer = setInterval(function() {
+      if (!battleActive) return;
+      if (eBombs > 0) { eBombs--; setLog('CPUが爆弾を1段相殺した！'); }
+      else { pBombs += 2; setLog('CPUの攻撃！爆弾が2段降り注いだ！'); }
+      updateArenaUI(); checkJudge();
+    }, 5200);
+  }
+
+  function nextWord() {
+    curWord = wordBank[Math.floor(Math.random() * wordBank.length)]; charIdx = 0;
+    document.getElementById('wJp').textContent = curWord.jp;
+    document.getElementById('sDone').textContent = ''; document.getElementById('sLeft').textContent = curWord.ro;
+  }
+  function setLog(txt) { const l = document.getElementById('bLog'); if (l) l.textContent = txt; }
+  function updateArenaUI() {
+    const ps = document.getElementById('pStack'), es = document.getElementById('eStack');
+    if (!ps || !es) return;
+    ps.innerHTML = ''; es.innerHTML = '';
+    for (let i = 0; i < Math.min(10, pBombs); i++) ps.appendChild(el('div', 'bomb-block', 'BOMB'));
+    for (let j = 0; j < Math.min(10, eBombs); j++) es.appendChild(el('div', 'bomb-block', 'BOMB'));
+    document.getElementById('pCount').textContent = '爆弾: ' + pBombs + ' / 10';
+    document.getElementById('eCount').textContent = '爆弾: ' + eBombs + ' / 10';
+  }
+  function checkJudge() {
+    if (eBombs >= 10) {
+      stopBattle();
+      const wins = parseInt(localStorage.getItem('tb_wins') || '0', 10) + 1;
+      localStorage.setItem('tb_wins', wins);
+      document.getElementById('wJp').textContent = 'YOU WIN!!';
+      document.getElementById('sDone').textContent = '完全勝利！'; document.getElementById('sLeft').textContent = '';
+      setLog('勝利数が ' + wins + ' 勝に記録されました！');
+    } else if (pBombs >= 10) {
+      stopBattle();
+      document.getElementById('wJp').textContent = 'YOU LOSE...';
+      document.getElementById('sDone').textContent = ''; document.getElementById('sLeft').textContent = '爆弾が限界を超えた';
+      setLog('リベンジするには上のボタンから戻って再戦！');
+    }
+  }
+
+  window.addEventListener('keydown', function(e) {
+    if (!battleActive || !curWord || e.key.length !== 1) return;
+    if (e.key.toLowerCase() === curWord.ro[charIdx]) {
+      charIdx++;
+      document.getElementById('sDone').textContent = curWord.ro.slice(0, charIdx);
+      document.getElementById('sLeft').textContent = curWord.ro.slice(charIdx);
+      if (charIdx >= curWord.ro.length) {
+        chain++; chainTime = 4500;
+        const maxC = parseInt(localStorage.getItem('tb_max_chain') || '0', 10);
+        if (chain > maxC) localStorage.setItem('tb_max_chain', chain);
+        document.getElementById('chainMeter').textContent = chain + ' 連鎖!!';
+        let atk = chain === 1 ? 1 : chain * 2;
+        if (pBombs > 0) {
+          const offset = Math.min(pBombs, atk); pBombs -= offset; atk -= offset;
+          setLog(chain + '連鎖！' + offset + '段相殺' + (atk > 0 ? ' ＋ 相手へ' + atk + '段攻撃！' : '！'));
+        } else { setLog(chain + '連鎖発動！相手へ' + atk + '段の爆弾を送信！'); }
+        eBombs += atk; updateArenaUI(); checkJudge();
+        if (battleActive) nextWord();
+      }
+    }
+  });
+
+  function showNotice(parent, msg, isWarn) {
+    const old = document.getElementById('inlineNotice'); if (old) old.remove();
+    const n = el('div', isWarn ? 'status-banner warn' : 'status-banner', msg); n.id = 'inlineNotice'; parent.prepend(n);
+  }
+
+  function handleAuth(sideBox) {
+    const u = document.getElementById('authUser').value.trim(), p = document.getElementById('authPass').value.trim();
+    if (!u || !p) { showNotice(sideBox, 'ユーザー名とパスワードを入力してください', true); return; }
+    const users = JSON.parse(localStorage.getItem('tb_users') || '{}');
+    if (isRegisterMode) {
+      if (users[u]) { showNotice(sideBox, 'そのユーザー名は既に使われています', true); return; }
+      users[u] = p; localStorage.setItem('tb_users', JSON.stringify(users));
+      localStorage.setItem('tb_current_user', u); isRegisterMode = false; renderPage('home');
+    } else {
+      if (!users[u]) { users[u] = p; localStorage.setItem('tb_users', JSON.stringify(users)); }
+      else if (users[u] !== p) { showNotice(sideBox, 'パスワードが違います', true); return; }
+      localStorage.setItem('tb_current_user', u); renderPage('home');
+    }
+  }
+
+  function createLoginBox() {
+    const box = el('div', 'login-box'), cur = localStorage.getItem('tb_current_user');
+    if (cur) {
+      box.appendChild(el('div', 'login-label', 'ログイン中プレイヤーID'));
+      box.appendChild(el('div', 'logged-in-name', cur));
+      const rankInfo = el('div', '', 'ランク: H / 勝利数: ' + (localStorage.getItem('tb_wins') || '0') + '勝');
+      rankInfo.style.cssText = 'font-size:0.88rem; font-weight:800; margin-bottom:14px;';
+      box.appendChild(rankInfo);
+      const outBtn = el('button', 'login-submit', 'ログアウト');
+      outBtn.onclick = function() { localStorage.removeItem('tb_current_user'); renderPage('home'); };
+      box.appendChild(outBtn); return box;
+    }
+    box.appendChild(el('label', 'login-label', isRegisterMode ? '新規ユーザー名（1文字から可）' : 'ユーザー名またはID'));
+    const uInp = el('input', 'login-input'); uInp.id = 'authUser'; uInp.placeholder = '例: a / koba'; box.appendChild(uInp);
+    box.appendChild(el('label', 'login-label', 'パスワード'));
+    const pInp = el('input', 'login-input'); pInp.id = 'authPass'; pInp.type = 'password'; pInp.placeholder = '1文字から設定可'; box.appendChild(pInp);
+    const subBtn = el('button', 'login-submit', isRegisterMode ? '登録してログイン' : 'ログイン');
+    subBtn.onclick = function() { handleAuth(box); }; box.appendChild(subBtn);
+    const toggle = el('a', 'login-link', isRegisterMode ? 'ログイン画面に戻る' : '新規登録');
+    toggle.onclick = function() { isRegisterMode = !isRegisterMode; renderPage('home'); }; box.appendChild(toggle);
+    return box;
+  }
+
+  function createInviteWidget(center) {
+    const panel = el('div', 'inline-panel'); panel.appendChild(el('div', '', '招待する相手のIDを入力（1文字から可）'));
+    const row = el('div', 'inline-row'); const inp = el('input', 'inline-input'); inp.placeholder = '例: a / 1 / friend';
+    const sendBtn = el('button', 'inline-submit', '招待を送信');
+    sendBtn.onclick = function() {
+      const target = inp.value.trim(), sender = localStorage.getItem('tb_current_user') || 'ゲスト';
+      if (!target) { showNotice(center, '相手のIDを入力してください', true); return; }
+      if (target === sender) { showNotice(center, '自分のIDには招待を送れません！別のIDを入力してください', true); return; }
+      const mails = JSON.parse(localStorage.getItem('tb_mails') || '[]');
+      mails.unshift({ from: sender, to: target }); localStorage.setItem('tb_mails', JSON.stringify(mails));
+      inp.value = ''; showNotice(center, 'ID「' + target + '」に対戦招待を送信しました', false);
+    };
+    row.append(inp, sendBtn); panel.appendChild(row); return panel;
+  }
+
+  function renderPage(page, navEl) {
+    stopBattle();
+    document.querySelectorAll('.nav-item, .mail-btn').forEach(function(n) { n.classList.remove('active'); });
+    if (navEl) navEl.classList.add('active');
+    const body = document.getElementById('pageBody'); body.innerHTML = '';
+    const upper = el('div', 'upper-grid'), center = el('div', 'center-col'), side = el('div', 'side-col');
+    side.appendChild(createLoginBox());
+
+    if (page === 'home') {
+      const b1 = el('button', 'z-btn primary', 'ワード爆弾バトル（VS CPU）'); b1.onclick = function() { renderPage('bomb'); };
+      const b2 = el('button', 'z-btn', '対人対戦・部屋を作る'); b2.onclick = function() { renderPage('pvp'); };
+      const b3 = el('button', 'z-btn', '相手のIDを指定して招待する'); b3.onclick = function() { inviteOpen = !inviteOpen; renderPage('home'); };
+      center.append(b1, b2, b3); if (inviteOpen) center.appendChild(createInviteWidget(center));
+      upper.append(center, side); body.appendChild(upper);
+
+      const whiteSec = el('div', 'lower-white-section');
+      whiteSec.appendChild(el('div', 'white-heading', 'TYPE BOMBARD って？'));
+      whiteSec.appendChild(el('div', 'white-desc', 'ぷよぷよ風の連鎖と相殺システムを取り入れた、本格対戦タイピングゲームです。打ち切った単語が爆弾になって相手に降り注ぎ、素早く連続で打ち切ることで大連鎖が発生します。'));
+      const stats = el('div', 'white-stats');
+      const addStat = function(label, val) { const item = el('div', 'w-stat-item'); item.append(el('div', 'w-stat-label', label), el('div', 'w-stat-val', val)); stats.appendChild(item); };
+      addStat('最高連鎖記録', (localStorage.getItem('tb_max_chain') || '0') + ' 連鎖');
+      addStat('通算勝利数', (localStorage.getItem('tb_wins') || '0') + ' 勝');
+      addStat('現在のランク', 'H');
+      whiteSec.appendChild(stats); body.appendChild(whiteSec);
+    } else if (page === 'bomb') {
+      const b1 = el('button', 'z-btn primary', 'VS CPU バトルを開始する'); b1.onclick = startBattle;
+      center.appendChild(b1); upper.append(center, side); body.appendChild(upper);
+      const whiteSec = el('div', 'lower-white-section');
+      whiteSec.appendChild(el('div', 'white-heading', 'バトルルール'));
+      whiteSec.appendChild(el('div', 'white-desc', '表示される単語を正確にタイプして打ち切ると、相手のフィールドに爆弾を送り込めます。4.5秒以内に連続で打ち切ると連鎖が発生し、送る爆弾が激増します。'));
+      body.appendChild(whiteSec);
+    } else if (page === 'pvp') {
+      const b1 = el('button', 'z-btn primary', 'オンライン対戦（ランダム）'); b1.onclick = function() { showNotice(center, 'オンラインマッチング待機ルームを準備中です', false); };
+      const b2 = el('button', 'z-btn', '友人と対戦（ID指定招待）'); b2.onclick = function() { inviteOpen = !inviteOpen; renderPage('pvp'); };
+      center.append(b1, b2); if (inviteOpen) center.appendChild(createInviteWidget(center));
+      upper.append(center, side); body.appendChild(upper);
+      const whiteSec = el('div', 'lower-white-section');
+      whiteSec.appendChild(el('div', 'white-heading', 'ID対戦について'));
+      whiteSec.appendChild(el('div', 'white-desc', '右上のログインボックスで好きな1文字以上のユーザー名でログインすると、友達とID指定で対戦できます。'));
+      body.appendChild(whiteSec);
+    } else if (page === 'mail') {
+      const mails = JSON.parse(localStorage.getItem('tb_mails') || '[]');
+      const box = el('div', 'inline-panel'); box.appendChild(el('div', '', '招待メール一覧（ポップアップなしで受諾可能）'));
+      if (mails.length === 0) { box.appendChild(el('div', 'status-banner', '現在届いている対戦招待はありません。')); }
+      else {
+        mails.forEach(function(m, idx) {
+          const row = el('div', 'inline-row');
+          row.style.cssText = 'align-items:center; justify-content:space-between; background:#0f172a; padding:10px 14px; border:1px solid #38bdf8;';
+          row.appendChild(el('div', '', '送信者: ' + m.from + ' → 宛先ID: ' + m.to));
+          const acc = el('button', 'inline-submit', '対戦を受ける');
+          acc.onclick = function() { mails.splice(idx, 1); localStorage.setItem('tb_mails', JSON.stringify(mails)); startBattle(); };
+          row.appendChild(acc); box.appendChild(row);
+        });
+      }
+      center.appendChild(box); upper.append(center, side); body.appendChild(upper);
+    }
+  }
+</script>
+</body>
+</html>
